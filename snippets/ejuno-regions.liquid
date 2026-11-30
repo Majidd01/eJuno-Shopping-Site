@@ -1,0 +1,19 @@
+{%- comment -%}
+  Trello 923: the platform's wedding regions, hardcoded in one place so the home "Discover Italy"
+  section, the home hero Location list, the venue/service collection Region filter and the
+  vendor marketplace Region filter all show the same list.
+  Seven regions on every store (staging and live). Trello 935: final list and order approved by Sandra:
+  Sicily, Puglia, Tuscany, Amalfi Coast, Lake Como, Rome, Venice.
+  @param format {String} 'names' (default): "Lake Como|Tuscany|..."  |  'script': <script>window.EJUNO_REGIONS=[...]</script>
+{%- endcomment -%}
+{%- liquid
+  assign ejr_list = 'Sicily|Puglia|Tuscany|Amalfi Coast|Lake Como|Rome|Venice'
+  if format == 'script'
+    assign ejr_arr = ejr_list | split: '|'
+    echo '<script>window.EJUNO_REGIONS='
+    echo ejr_arr | json
+    echo ';</script>'
+  else
+    echo ejr_list
+  endif
+-%}

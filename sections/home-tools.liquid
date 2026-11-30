@@ -76,20 +76,34 @@
   .tools-band--list .tools-photo img { width: 100%; height: 100%; object-fit: cover; object-position: right; display: block; }
   .tools-band--list .section-head { margin-bottom: 18px; }
   .tools-band--list .tools-grid { display: block !important; border-top: 1px solid var(--line, #e2d9cf); }
-  .tools-band--list .tool-link {
+  .tools-band--list .tool-link,
+  .tools-band--list .tool-link:link,
+  .tools-band--list .tool-link:visited,
+  .tools-band--list .tool-link:hover,
+  .tools-band--list .tool-link:active {
     display: flex !important; flex-direction: row !important; align-items: center !important; gap: 18px;
     min-height: 0 !important; padding: 18px 4px !important; background: none !important; border: 0 !important;
     border-bottom: 1px solid var(--line, #e2d9cf) !important; border-radius: 0 !important; box-shadow: none !important;
-    text-decoration: none; transition: color .2s;
+    text-decoration: none !important; color: var(--ink, #2a2420) !important; transition: color .2s;
   }
-  .tools-band--list .tool-link > div { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 20px; align-items: baseline; flex: 1; }
-  .tools-band--list .tool-link h3 { margin: 0 !important; font-size: 24px !important; line-height: 1.2; }
-  .tools-band--list .tool-link p { margin: 0; font-size: 15px; }
-  .tools-band--list .tool-link:hover h3 { color: var(--berry, #9b5068); }
+  /* Fixed title column; icon + title + description vertically centered. */
+  .tools-band--list .tool-link > div {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 24px;
+    align-items: center; flex: 1; min-width: 0;
+  }
+  .tools-band--list .tool-link .tool-icon { margin-top: 0; align-self: center; }
+  .tools-band--list .tool-link h3 {
+    margin: 0 !important; font-size: 24px !important; line-height: 1.2; font-weight: 400;
+    color: inherit !important; text-decoration: none !important;
+  }
+  .tools-band--list .tool-link p { margin: 0; font-size: 15px; line-height: 1.35; color: #5a524b; padding-top: 0; }
+  .tools-band--list .tool-link:hover h3,
+  .tools-band--list .tool-link:focus-visible h3 { color: var(--berry, #9b5068) !important; }
   @media (max-width: 989px) {
     .tools-band--list .tools-list-layout { grid-template-columns: 1fr; gap: 28px; }
     .tools-band--list .tools-photo { aspect-ratio: 16 / 10; }
-    .tools-band--list .tool-link > div { grid-template-columns: 1fr; gap: 2px; }
+    .tools-band--list .tool-link { align-items: flex-start !important; }
+    .tools-band--list .tool-link > div { grid-template-columns: 1fr; gap: 2px; align-items: start; }
     .tools-band--list .tool-link h3 { font-size: 21px !important; }
   }
 </style>
@@ -184,7 +198,7 @@
           "settings": {
             "num": "02",
             "title": "Registry",
-            "text": "Add your favourite venues and wedding services to your registry and share it with guests so they can contribute to your special day.",
+            "text": "Add venues and services guests can contribute to.",
             "url": "/pages/registry"
           }
         },

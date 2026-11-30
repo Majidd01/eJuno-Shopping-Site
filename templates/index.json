@@ -15,7 +15,7 @@
         "image_alt": "Couple entering their wedding through open floral doors",
         "eyebrow": "",
         "show_region_chips": false,
-        "heading": "Enter the Wedding You Imagined",
+        "heading": "Enter the wedding you imagined",
         "text": "Discover venues, local professionals and planning tools for your wedding in Italy.",
         "show_search": false,
         "search_placeholder": "Search by destination, venue style or service",
@@ -96,7 +96,7 @@
           "settings": {
             "num": "02",
             "title": "Registry",
-            "text": "Add your favourite venues and wedding services to your registry and share it with guests so they can contribute to your special day.",
+            "text": "Add venues and services guests can contribute to.",
             "url": "/pages/registry"
           }
         },
@@ -144,7 +144,7 @@
       "settings": {
         "fallback_asset": "HOME-BNR-001.webp",
         "eyebrow": "Trusted professionals",
-        "heading": "Meet Italy’s Finest Wedding Vendors",
+        "heading": "Meet Italy’s finest wedding vendors",
         "text": "From planners and photographers to florists and chefs, discover people whose work belongs in the same world as the venues you love.",
         "button_label": "Explore Vendors",
         "button_url": "/pages/vendor-marketplace",
@@ -161,7 +161,7 @@
             "eyebrow": "Destinations",
             "title": "Should You Get Married in a City, Coastline or Countryside?",
             "text": "How the setting shapes the feel of your day, your guests and your budget.",
-            "url": "/blogs/destinations/should-you-get-married-in-a-city-coastline-or-countryside"
+            "url": "/blogs/destinations-1/should-you-get-married-in-a-city-coastline-or-countryside"
           }
         },
         "j2": {
@@ -171,7 +171,7 @@
             "eyebrow": "Planning",
             "title": "The Best Months to Get Married in Italy",
             "text": "Season by season: weather, light and where to go.",
-            "url": "/blogs/destinations/the-best-months-to-get-married-in-italyand-where-to-go-each-season"
+            "url": "/blogs/destinations-1/the-best-months-to-get-married-in-italy-and-where-to-go-each-season"
           }
         },
         "j3": {
@@ -181,7 +181,7 @@
             "eyebrow": "Guests",
             "title": "Will Your Family and Friends Thank You or Resent You for Choosing a Wedding in Italy?",
             "text": "What a destination wedding asks of your guests, and how to make it easy for them.",
-            "url": "/blogs/destinations/will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy"
+            "url": "/blogs/destinations-1/will-your-family-and-friends-thank-you-or-resent-you-for-choosing-a-wedding-in-italy"
           }
         }
       },
@@ -193,7 +193,7 @@
       "settings": {
         "text": "Real advice and places worth knowing, to help you plan a wedding in Italy that feels like yours.",
         "cta_url": "/blogs/inspiration",
-        "image_overrides": "will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,the-best-months-to-get-married-in-italyand-where-to-go-each-season:ejuno-article-2-3.jpg,wedding-website-must-haves-for-destination-weddings-in-italy:ejuno-article-2-2.jpg"
+        "image_overrides": "will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,will-your-family-and-friends-thank-you-or-resent-you-for-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,the-best-months-to-get-married-in-italyand-where-to-go-each-season:ejuno-article-2-3.jpg,the-best-months-to-get-married-in-italy-and-where-to-go-each-season:ejuno-article-2-3.jpg,wedding-website-must-haves-for-destination-weddings-in-italy:ejuno-article-2-2.jpg"
       }
     },
     "cta_banner": {
@@ -206,7 +206,8 @@
         "button_label": "Get Personalised Guidance",
         "button_url": "/pages/contact",
         "tight": true,
-        "min_height": 430
+        "min_height": 430,
+        "style": "plain"
       }
     }
   },

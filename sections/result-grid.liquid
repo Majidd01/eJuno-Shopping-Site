@@ -3,7 +3,9 @@
   assign per_page = section.settings.products_per_page | default: 12
   assign search_placeholder = section.settings.search_placeholder
   if section.settings.auto_search_placeholder and collection != blank
-    if collection.handle == 'venues' or collection.handle == 'venue' or collection.handle == 'accommodation' or collection.handle == 'villa'
+    if collection.handle == 'all'
+      assign search_placeholder = 'Search venues, services or locations'
+    elsif collection.handle == 'venues' or collection.handle == 'venue' or collection.handle == 'accommodation' or collection.handle == 'villa'
       assign search_placeholder = 'Search venues or locations'
     else
       assign search_placeholder = 'Search services or vendors'
@@ -109,6 +111,13 @@
       -%}
       {%- if collection.handle == ej_accom_handle or collection.handle == ej_villa_handle -%}
         {% render 'ejuno-accommodation-tabs', accom_handle: ej_accom_handle, villa_handle: ej_villa_handle, types: 'Villa:@villa,Hotel:hotel,Resort:resort,Estate:estate,Other:other' %}
+      {%- endif -%}
+      {%- comment -%} Trello 762: Venue category tabs (same chip UX as accommodation). Live store handle is `venue` (no `venues` collection). {%- endcomment -%}
+      {%- liquid
+        assign ej_venue_handle = settings.ejuno_venue_handle | default: 'venue'
+      -%}
+      {%- if collection.handle == ej_venue_handle or collection.handle == 'venue' or collection.handle == 'venues' -%}
+        {% render 'ejuno-venue-tabs', venue_handle: collection.handle %}
       {%- endif -%}
       {% comment %}card717 subcats hidden 2026-10-30: {%- if collection.handle == 'transport' -%}{% render 'ejuno-transport-tabs' %}{%- endif -%}{% endcomment %}
       <p class="ejuno-collection-search-status" data-collection-search-status role="status" aria-live="polite" hidden></p>
@@ -228,9 +237,14 @@
             .ejuno-empty-friendly__actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
           </style>
         {% endif %}
-        <p class="ejuno-collection-empty ejuno-collection-search-empty" data-collection-search-empty hidden>
-          Nothing in this collection matches your search. Try another word, or <a href="/pages/contact">ask us</a> and we&rsquo;ll help.
-        </p>
+        <div class="ejuno-collection-empty ejuno-empty-friendly ejuno-collection-search-empty" data-collection-search-empty hidden>
+          <h3 data-collection-search-empty-title>Nothing matches your search yet</h3>
+          <p>Try a different word, or tell us what you have in mind and we&rsquo;ll help you find it.</p>
+          <div class="ejuno-empty-friendly__actions">
+            <a class="btn primary" href="/pages/contact">Ask us</a>
+            <a class="btn ghost" href="/pages/all-services">See all services</a>
+          </div>
+        </div>
         {% liquid
           assign pinned_product = nil
           assign show_pinned = false
@@ -620,6 +634,32 @@
 .ejuno-collection-search-empty[hidden] {
   display: none !important;
 }
+.ejuno-collection-search-empty.ejuno-empty-friendly {
+  opacity: 1;
+  color: #201c19;
+  text-align: center;
+  padding: 48px 20px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.ejuno-collection-search-empty.ejuno-empty-friendly h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 28px;
+  margin: 0 0 10px;
+  color: #201c19;
+}
+.ejuno-collection-search-empty.ejuno-empty-friendly p {
+  color: #5a524b;
+  margin: 0 0 20px;
+  line-height: 1.6;
+}
+.ejuno-collection-search-empty .ejuno-empty-friendly__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
 .ejuno-collection-search-status {
   margin: 22px 0 -8px;
   font-size: 13px;
@@ -802,3 +842,4 @@
   "presets": [{ "name": "Result grid" }]
 }
 {% endschema %}
+<script src="{{ 'ejuno-service-card-regions.js' | asset_url }}" defer></script>

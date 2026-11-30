@@ -12,8 +12,13 @@
     "hub": {
       "type": "services-categories",
       "settings": {
-        "heading": "Wedding Services",
-        "subheading": "Planners, photographers, florists, chefs and musicians who know Italy."
+        "kicker": "Wedding Services",
+        "heading": "Every detail of your Italian wedding",
+        "cta_heading": "Are you a wedding professional in Italy?",
+        "cta_label": "List your service",
+        "cta_url": "/pages/vendor",
+        "subheading": "Discover our curated collection of professional wedding services.",
+        "cta_kicker": "For professionals"
       },
       "blocks": {
         "c1": {
@@ -21,8 +26,8 @@
           "settings": {
             "collection_handle": "gastronomy-bar",
             "title": "Gastronomy & Bar",
-            "description": "Catering, mixology, bar services, and gourmet experiences for your event.",
-            "fallback_asset": "ejuno-photo-03.jpg"
+            "description": "Catering, mixology, bar services and gourmet experiences.",
+            "fallback_asset": ""
           }
         },
         "c2": {
@@ -30,8 +35,8 @@
           "settings": {
             "collection_handle": "design-artistry",
             "title": "Design & Artistry",
-            "description": "Floral design, decor, staging, and creative wedding artistry.",
-            "fallback_asset": "ejuno-photo-04.jpg"
+            "description": "Floral design, decor, staging and creative artistry.",
+            "fallback_asset": "ejuno-hero-1-7-d1440.jpg"
           }
         },
         "c3": {
@@ -39,8 +44,8 @@
           "settings": {
             "collection_handle": "photo-film",
             "title": "Photo & Film",
-            "description": "Professional photography and videography to capture every moment.",
-            "fallback_asset": "ejuno-photo-05.jpg"
+            "description": "Professional photography and videography.",
+            "fallback_asset": "ejuno-cat-photo-film.jpg"
           }
         },
         "c4": {
@@ -48,7 +53,7 @@
           "settings": {
             "collection_handle": "entertainment-1",
             "title": "Entertainment",
-            "description": "Live bands, DJs, performers, and interactive entertainment.",
+            "description": "Live bands, DJs and performers.",
             "fallback_asset": "ejuno-client-entertainment.jpg"
           }
         },
@@ -57,8 +62,8 @@
           "settings": {
             "collection_handle": "enhancements",
             "title": "Enhancements",
-            "description": "Special effects, lighting, staging, and unique wedding enhancements.",
-            "fallback_asset": "ejuno-cat-enhancements.jpg"
+            "description": "Lighting, special effects and unique touches.",
+            "fallback_asset": "ejuno-hero-1-5-d1440.jpg"
           }
         },
         "c6": {
@@ -66,8 +71,8 @@
           "settings": {
             "collection_handle": "beauty-fashion",
             "title": "Beauty & Fashion",
-            "description": "Makeup, hairstyling, bridal styling, and fashion services.",
-            "fallback_asset": "ejuno-photo-08.jpg"
+            "description": "Makeup, hair and bridal styling.",
+            "fallback_asset": "ejuno-hero-1-1-d1440.jpg"
           }
         },
         "c7": {
@@ -75,8 +80,8 @@
           "settings": {
             "collection_handle": "transport",
             "title": "Transport",
-            "description": "Boat, helicopter and airport transfers, chauffeurs, coaches and car rental.",
-            "fallback_asset": "ejuno-photo-07.jpg"
+            "description": "Boats, classic cars and guest transfers.",
+            "fallback_asset": "ejuno-hero-1-3-d1440.jpg"
           }
         }
       },

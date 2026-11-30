@@ -1,0 +1,10 @@
+{%- comment -%}
+  Trello 943 (t752u): display a package / variant name with the first letter in uppercase.
+  Usage: {% render 'ejuno-cap-first', name: variant.title %}
+{%- endcomment -%}
+{%- liquid
+  assign ej_cf = name | default: '' | strip
+-%}
+{%- if ej_cf != blank -%}
+  {{- ej_cf | slice: 0, 1 | upcase -}}{{- ej_cf | slice: 1, 200 -}}
+{%- endif -%}

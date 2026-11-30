@@ -1,0 +1,15 @@
+{% comment %}
+  Trello 849: renders one eJuno product card for the Cross-Selling PDP row.
+  Fetched with the Section Rendering API: /products/<handle>?section_id=ejuno-cross-selling-card
+{% endcomment %}
+{% if product != blank %}
+  {% render 'collection-result-card', product: product, featured: false, eager: false %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Cross-selling card",
+  "tag": "div",
+  "class": "ejuno-xsell-card-src"
+}
+{% endschema %}

@@ -29,6 +29,59 @@
   endif
   assign ej_count = ej_list | size
 -%}
+
+{%- comment -%} Trello 748: JS discovers every other published blog and appends its preview row automatically. Chip filters were removed (t653u). {%- endcomment -%}
+{%- if ej_merge -%}
+<div class="ejuno-insp-hub" data-ej-insp-hub data-ej-insp-layout="{% if blog.handle == 'inspiration' %}1{% endif %}" data-row-limit="{{ section.settings.row_limit | default: 3 }}" data-latest-limit="{{ section.settings.latest_limit_inspiration | default: 5 }}">
+{%- assign ej_insp_layout = false -%}
+{%- if ej_merge and blog.handle == 'inspiration' -%}
+  {%- assign ej_insp_layout = true -%}
+{%- endif -%}
+{%- if ej_insp_layout -%}
+<div class="ej-insp-pills-wrap">
+  <nav class="ejuno-cat-pills ej-insp-pills" aria-label="Inspiration categories">
+    <a href="{{ blog.url }}" class="is-active">All stories</a>
+    {%- assign ej_pill_order = 'destinations,trend-edit,expert-voices,the-look,planning-tips,real-celebrations' | split: ',' -%}
+    {%- assign ej_more_pills = section.settings.more_blogs | split: ',' -%}
+    {%- for key in ej_pill_order -%}
+      {%- assign lab = '' -%}
+      {%- if key == 'destinations' -%}{%- assign lab = 'Destinations' -%}
+      {%- elsif key == 'trend-edit' -%}{%- assign lab = 'The Trend Edit' -%}
+      {%- elsif key == 'expert-voices' -%}{%- assign lab = 'Expert Voices' -%}
+      {%- elsif key == 'the-look' -%}{%- assign lab = 'The Look' -%}
+      {%- elsif key == 'planning-tips' -%}{%- assign lab = 'Planning Tips' -%}
+      {%- elsif key == 'real-celebrations' -%}{%- assign lab = 'Real Celebrations' -%}
+      {%- endif -%}
+      {%- assign mb = nil -%}
+      {%- for hraw in ej_more_pills -%}
+        {%- assign h = hraw | strip -%}
+        {%- if h == blank -%}{%- continue -%}{%- endif -%}
+        {%- assign hl = h | downcase -%}
+        {%- assign match = false -%}
+        {%- if key == 'destinations' and hl contains 'destination' -%}{%- assign match = true -%}
+        {%- elsif key == 'trend-edit' and hl contains 'trend' -%}{%- assign match = true -%}
+        {%- elsif key == 'expert-voices' and hl contains 'expert' -%}{%- assign match = true -%}
+        {%- elsif key == 'the-look' and hl contains 'look' -%}{%- assign match = true -%}
+        {%- elsif key == 'planning-tips' and hl contains 'planning' -%}{%- assign match = true -%}
+        {%- elsif key == 'real-celebrations' -%}
+          {%- if hl contains 'celeb' or hl contains 'real-' -%}{%- assign match = true -%}{%- endif -%}
+        {%- endif -%}
+        {%- if match -%}
+          {%- assign mb_try = blogs[h] -%}
+          {%- comment -%} Skip empty duplicate blogs (the-trend-edit) in favour of published ones (the-trend-edit-1). {%- endcomment -%}
+          {%- if mb_try.handle != blank and mb_try.articles_count > 0 -%}
+            {%- assign mb = mb_try -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if mb.handle != blank -%}<a href="{{ mb.url }}">{{ lab }}</a>{%- endif -%}
+    {%- endfor -%}
+  </nav>
+</div>
+{%- endif -%}
+
+{%- endif -%}
 {% if ej_count > 0 %}
 {%- comment -%} Blog banners (2 Nov 2026): featured story + side stories hidden on every blog, all stories listed under Latest stories (setting below); restore by unticking. {%- endcomment -%}
 {%- assign ej_hide_feat = false -%}{%- if section.settings.hide_featured_inspiration -%}{%- assign ej_hide_feat = true -%}{%- endif -%}
@@ -40,14 +93,14 @@
 {%- assign ej_img_map = section.settings.image_overrides | default: '' | split: ',' -%}
 <a href="{{ feature.url }}" class="feature-story">
 {%- render 'ejuno-article-img', article: feature, map: ej_img_map, width: 1600, loading: 'eager', fallback: 'JNL-IMG-001.webp' -%}
-<div class="feature-copy"><div class="eyebrow">Featured story</div><h1>{{ feature.title }}</h1><p>{{ feature.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 20 }}</p></div></a>
+<div class="feature-copy"><div class="eyebrow">From the trend edit</div><h1>{{ feature.title }}</h1><p>{{ feature.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 20 }}</p></div></a>
 <div class="side-stories">
 {%- assign ej_side = 0 -%}{% for article in ej_list limit: 3 %}{%- if article.id == feature.id or ej_side >= 2 -%}{%- continue -%}{%- endif -%}{%- assign ej_side = ej_side | plus: 1 -%}
 <a href="{{ article.url }}" class="story">{%- render 'ejuno-article-img', article: article, map: ej_img_map, width: 900, loading: 'lazy' -%}<div class="body"><div class="eyebrow">{% if article.tags.size > 0 %}{{ article.tags.first }}{% else %}Story{% endif %}</div><h3>{{ article.title }}</h3>{%- assign side_line = article.excerpt | default: article.content | strip_html | strip | truncate: 90 -%}{% if side_line != blank %}<p>{{ side_line }}</p>{% endif %}</div></a>
 {% endfor %}
 </div></div></section>{%- endunless -%}
 {%- assign ej_latest_off = 3 -%}{%- assign ej_latest_lim = 10 -%}{%- if ej_hide_feat -%}{%- assign ej_latest_off = 0 -%}{%- assign ej_latest_lim = 50 -%}{%- endif -%}{%- if blog.handle == 'inspiration' -%}{%- assign ej_latest_lim = section.settings.latest_limit_inspiration | default: 5 -%}{%- endif -%}
-{% if ej_count > 3 or ej_hide_feat %}<section class="section"><div class="container"><div class="section-head"><div class="copy"><div class="eyebrow">Latest stories</div><h2 class="h2">{{ section.settings.latest_heading }}</h2></div></div><div class="journal-row">{% for article in ej_list offset: ej_latest_off limit: ej_latest_lim %}{%- if ej_hide_feat == false and article.id == feature.id -%}{%- continue -%}{%- endif -%}<a href="{{ article.url }}" class="journal-card">{%- render 'ejuno-article-img', article: article, map: ej_img_map, width: 900, loading: 'lazy' -%}<div class="body"><div class="eyebrow">{% if article.tags.size > 0 %}{{ article.tags.first }}{% else %}Story{% endif %}</div><h3>{{ article.title }}</h3><p>{{ article.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 15 }}</p></div></a>{% endfor %}</div></div></section>{% endif %}
+{% if ej_insp_layout != true %}{% if ej_count > 3 or ej_hide_feat %}<section class="section"><div class="container"><div class="section-head"><div class="copy"><div class="eyebrow">Latest stories</div><h2 class="h2">{{ section.settings.latest_heading }}</h2></div></div><div class="journal-row" data-ej-latest-row>{% for article in ej_list offset: ej_latest_off limit: ej_latest_lim %}{%- if ej_hide_feat == false and article.id == feature.id -%}{%- continue -%}{%- endif -%}{%- assign ej_card_blog = article.url | split: '/blogs/' | last | split: '/' | first -%}<a href="{{ article.url }}" class="journal-card" data-blog-handle="{{ ej_card_blog }}">{%- render 'ejuno-article-img', article: article, map: ej_img_map, width: 900, loading: 'lazy' -%}<div class="body"><div class="eyebrow">{% if article.tags.size > 0 %}{{ article.tags.first }}{% else %}Story{% endif %}</div><h3>{{ article.title }}</h3><p>{{ article.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 15 }}</p></div></a>{% endfor %}</div></div></section>{% endif %}{% endif %}
 {% else %}
 {%- comment -%} Review p6/p10: no placeholder "articles" with repeated text; an honest empty state until stories are published. {%- endcomment -%}
 <section class="section"><div class="container"><div class="ejuno-blog-empty"><h2 class="h2">{{ section.settings.empty_heading }}</h2><p>{{ section.settings.empty_text }}</p><a class="btn primary" href="{{ section.settings.empty_url | default: '/collections/venues' }}">{{ section.settings.empty_button }}</a></div></div></section>
@@ -60,20 +113,337 @@
 {%- assign ej_more = '' | split: ',' -%}{%- if blog.handle == 'inspiration' -%}{%- assign ej_more = section.settings.more_blogs | split: ',' -%}{%- endif -%}
 {%- comment -%} Trello 720 fix4: rows use the same image source (overrides, then article image) as the series pages. {%- endcomment -%}
 {%- assign ej_rows_img_map = section.settings.image_overrides | default: '' | split: ',' -%}
-{%- for bh in ej_more -%}
+{%- unless ej_insp_layout -%}{%- for bh in ej_more -%}
   {%- assign bh = bh | strip -%}
   {%- if bh == blank or bh == blog.handle -%}{%- continue -%}{%- endif -%}
   {%- assign mb = blogs[bh] -%}
   {%- if mb == blank or mb.articles_count == 0 -%}{%- continue -%}{%- endif -%}
-  <section class="section tight ej-more-stories"><div class="container">
+  <section class="section tight ej-more-stories" data-blog-handle="{{ mb.handle }}"><div class="container">
     <div class="section-head"><div class="copy"><div class="eyebrow">More stories</div><h2 class="h2">{{ mb.title }}</h2></div><a class="ej-more-stories__all" href="{{ mb.url }}">See all &rarr;</a></div>
     <div class="journal-row">
       {%- assign ej_row_lim = section.settings.row_limit | default: 3 -%}{%- for article in mb.articles limit: ej_row_lim -%}
-        <a href="{{ article.url }}" class="journal-card">{%- if forloop.first -%}{%- assign ej_row_fb = 'JNL-IMG-001.webp' -%}{%- else -%}{%- assign ej_row_fb = '' -%}{%- endif -%}{%- render 'ejuno-article-img', article: article, map: ej_rows_img_map, width: 900, loading: 'lazy', fallback: ej_row_fb -%}<div class="body"><div class="eyebrow">{{ mb.title }}</div><h3>{{ article.title }}</h3><p>{{ article.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 15 }}</p></div></a>
+        {%- assign ej_card_blog = article.url | split: '/blogs/' | last | split: '/' | first -%}<a href="{{ article.url }}" class="journal-card" data-blog-handle="{{ ej_card_blog }}">{%- if forloop.first -%}{%- assign ej_row_fb = 'JNL-IMG-001.webp' -%}{%- else -%}{%- assign ej_row_fb = '' -%}{%- endif -%}{%- render 'ejuno-article-img', article: article, map: ej_rows_img_map, width: 900, loading: 'lazy', fallback: ej_row_fb -%}<div class="body"><div class="eyebrow">{{ mb.title }}</div><h3>{{ article.title }}</h3><p>{{ article.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 15 }}</p></div></a>
       {%- endfor -%}
     </div>
   </div></section>
-{%- endfor -%}
+{%- endfor -%}{%- endunless -%}
+{%- if ej_insp_layout -%}
+  {%- assign ej_feat = nil -%}
+  {%- if ej_list.size > 0 -%}{%- assign ej_feat = ej_list.first -%}{%- endif -%}
+  {%- if section.settings.feature_handle != blank -%}
+    {%- for a in ej_list -%}
+      {%- assign a_h = a.handle | split: '/' | last -%}
+      {%- if a_h == section.settings.feature_handle or a.handle == section.settings.feature_handle -%}
+        {%- assign ej_feat = a -%}
+        {%- break -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- assign ej_img_map = section.settings.image_overrides | default: '' | split: ',' -%}
+  {%- assign ej_order = 'destinations,trend-edit,FEATURE,expert-voices,the-look,planning-tips,real-celebrations' | split: ',' -%}
+  {%- assign ej_more_src = section.settings.more_blogs | split: ',' -%}
+  {%- for key in ej_order -%}
+    {%- if key == 'FEATURE' -%}
+      {%- if ej_feat != blank -%}
+        <section class="ejuno-insp-feature">
+          <div class="ejuno-insp-feature__inner">
+            <div class="ejuno-insp-feature__media">
+              {%- render 'ejuno-article-img', article: ej_feat, map: ej_img_map, width: 2000, loading: 'lazy', fallback: 'JNL-IMG-001.webp' -%}
+            </div>
+            <div class="ejuno-insp-feature__copy">
+              <div class="eyebrow">From the trend edit</div>
+              <h2>{{ ej_feat.title }}</h2>
+              <p>{{ ej_feat.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 28 }}</p>
+              <a class="ejuno-insp-feature__cta" href="{{ ej_feat.url }}">Read the story</a>
+            </div>
+          </div>
+        </section>
+      {%- endif -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign mb = nil -%}
+    {%- for hraw in ej_more_src -%}
+      {%- assign h = hraw | strip -%}
+      {%- assign hl = h | downcase -%}
+      {%- assign match = false -%}
+      {%- if key == 'destinations' and hl contains 'destination' -%}{%- assign match = true -%}
+      {%- elsif key == 'trend-edit' and hl contains 'trend' -%}{%- assign match = true -%}
+      {%- elsif key == 'expert-voices' and hl contains 'expert' -%}{%- assign match = true -%}
+      {%- elsif key == 'the-look' and hl contains 'look' -%}{%- assign match = true -%}
+      {%- elsif key == 'planning-tips' and hl contains 'planning' -%}{%- assign match = true -%}
+      {%- elsif key == 'real-celebrations' -%}
+        {%- if hl contains 'celeb' or hl contains 'real-' -%}{%- assign match = true -%}{%- endif -%}
+      {%- endif -%}
+      {%- if match -%}
+        {%- assign mb_try = blogs[h] -%}
+        {%- if mb_try.handle != blank -%}
+          {%- if mb_try.articles_count > 0 -%}
+            {%- assign mb = mb_try -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if mb.handle == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign row_lim = 3 -%}
+    {%- if key == 'trend-edit' -%}{%- assign row_lim = 2 -%}{%- endif -%}
+    {%- assign row_lab = mb.title -%}
+    {%- assign row_eye = '' -%}
+    {%- if key == 'destinations' -%}{%- assign row_lab = 'Destinations' -%}{%- assign row_eye = 'Places' -%}
+    {%- elsif key == 'trend-edit' -%}{%- assign row_lab = 'The Trend Edit' -%}{%- assign row_eye = "What's new" -%}
+    {%- elsif key == 'expert-voices' -%}{%- assign row_lab = 'Expert Voices' -%}{%- assign row_eye = 'Advice' -%}
+    {%- elsif key == 'the-look' -%}{%- assign row_lab = 'The Look' -%}{%- assign row_eye = 'Style' -%}
+    {%- elsif key == 'planning-tips' -%}{%- assign row_lab = 'Planning Tips' -%}{%- assign row_eye = 'How-to' -%}
+    {%- elsif key == 'real-celebrations' -%}{%- assign row_lab = 'Real Celebrations' -%}{%- assign row_eye = 'Real weddings' -%}
+    {%- endif -%}
+    <section class="section tight ej-more-stories" data-blog-handle="{{ mb.handle }}" data-ej-insp-key="{{ key }}">
+      <div class="container">
+        <div class="section-head">
+          <div class="copy">
+            {%- if row_eye != blank -%}<div class="eyebrow">{{ row_eye }}</div>{%- endif -%}
+            <h2 class="h2">{{ row_lab }}</h2>
+          </div>
+          <a class="ej-more-stories__all" href="{{ mb.url }}">See all &rarr;</a>
+        </div>
+        <div class="journal-row">
+          {%- for article in mb.articles limit: row_lim -%}
+            <a href="{{ article.url }}" class="journal-card" data-blog-handle="{{ mb.handle }}">
+              {%- comment -%} Trello 968: never reuse one fallback across every Trend Edit card. {%- endcomment -%}
+              {%- if key == 'trend-edit' -%}
+                {%- case forloop.index0 -%}
+                  {%- when 0 -%}{%- assign row_fb = 'ejuno-photo-09.jpg' -%}
+                  {%- when 1 -%}{%- assign row_fb = 'ejuno-photo-10.jpg' -%}
+                  {%- else -%}{%- assign row_fb = 'ejuno-photo-11.jpg' -%}
+                {%- endcase -%}
+              {%- elsif key == 'expert-voices' -%}{%- assign row_fb = 'ejuno-photo-11.jpg' -%}
+              {%- elsif key == 'the-look' -%}{%- assign row_fb = 'ejuno-photo-10.jpg' -%}
+              {%- elsif key == 'planning-tips' -%}{%- assign row_fb = 'ejuno-client-inspiration.jpg' -%}
+              {%- elsif key == 'real-celebrations' -%}{%- assign row_fb = 'JNL-IMG-001.webp' -%}
+              {%- else -%}{%- assign row_fb = 'JNL-IMG-001.webp' -%}
+              {%- endif -%}
+              {%- render 'ejuno-article-img', article: article, map: ej_img_map, width: 1400, loading: 'lazy', fallback: row_fb -%}
+              <div class="body">
+                <h3>{{ article.title }}</h3>
+                <p>{{ article.excerpt_or_content | strip_html | remove_first: 'Introduction:' | strip | truncatewords: 15 }}</p>
+              </div>
+            </a>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endfor -%}
+{%- endif -%}
+
+
+
+{%- if ej_merge -%}
+</div>
+<script>
+(function () {
+  var hub = document.querySelector('[data-ej-insp-hub]');
+  if (!hub) return;
+  var latestRow = hub.querySelector('[data-ej-latest-row]');
+  var rowLimit = parseInt(hub.getAttribute('data-row-limit') || '3', 10) || 3;
+  var latestLimit = parseInt(hub.getAttribute('data-latest-limit') || '5', 10) || 5;
+  var previewId = (window.Shopify && Shopify.theme && Shopify.theme.role && Shopify.theme.role !== 'main') ? String(Shopify.theme.id) : '';
+
+  function esc(s) {
+    return (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+  }
+  function withPreview(url) {
+    if (!previewId) return url;
+    try {
+      var u = new URL(url, location.origin);
+      // Sitemaps are store-wide, not theme-specific. Adding preview_theme_id
+      // can 302 *.myshopify.com -> the primary domain and fail CORS.
+      if (/sitemap/i.test(u.pathname) || /\.xml$/i.test(u.pathname)) {
+        return u.pathname + u.search + u.hash;
+      }
+      u.searchParams.set('preview_theme_id', previewId);
+      return u.pathname + u.search + u.hash;
+    } catch (err) { return url; }
+  }
+  function handleFromUrl(url) {
+    var m = String(url || '').match(/\/blogs\/([^\/?#]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function articleKey(url) {
+    var m = String(url || '').match(/\/blogs\/[^\/]+\/[^\/?#]+/);
+    return m ? m[0] : '';
+  }
+  function decodeAmp(s) { return String(s || '').replace(/&amp;/g, '&'); }
+
+  async function getText(url) {
+    var res = await fetch(withPreview(url), { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('fetch ' + url + ' ' + res.status);
+    return res.text();
+  }
+  function locList(xml) {
+    return Array.from(String(xml).matchAll(/<loc>([^<]+)<\/loc>/g)).map(function (m) { return decodeAmp(m[1]); });
+  }
+  function lastmodMap(xml) {
+    var map = {};
+    String(xml).replace(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g, function (_, loc, lm) {
+      map[decodeAmp(loc)] = lm ? Date.parse(lm) : 0;
+      return '';
+    });
+    return map;
+  }
+
+  async function loadSitemaps(kind) {
+    var files = [];
+    try {
+      var index = await getText('/sitemap.xml');
+      files = locList(index).filter(function (u) { return u.indexOf('sitemap_' + kind) !== -1; });
+    } catch (err) { files = []; }
+    if (!files.length) files = ['/sitemap_' + kind + '_1.xml'];
+    var urls = [];
+    var mods = {};
+    for (var i = 0; i < files.length; i++) {
+      var path = files[i];
+      try {
+        var abs = new URL(path, location.origin);
+        if (abs.origin === location.origin) path = abs.pathname + abs.search;
+      } catch (err) {}
+      try {
+        var xml = await getText(path);
+        locList(xml).forEach(function (u) { urls.push(u); });
+        var lm = lastmodMap(xml);
+        Object.keys(lm).forEach(function (k) { mods[k] = lm[k]; });
+      } catch (err) {}
+    }
+    return { urls: urls, mods: mods };
+  }
+
+  function existingHandles() {
+    var set = {};
+    hub.querySelectorAll('[data-blog-handle]').forEach(function (el) {
+      var h = el.getAttribute('data-blog-handle');
+      if (h) set[h] = true;
+    });
+    return set;
+  }
+
+  function appendMoreRow(handle, title, cards) {
+    if (hub.getAttribute('data-ej-insp-layout') === '1') return;
+    if (hub.querySelector('.ej-more-stories[data-blog-handle="' + esc(handle) + '"]')) return;
+    var section = document.createElement('section');
+    section.className = 'section tight ej-more-stories';
+    section.setAttribute('data-blog-handle', handle);
+    var inner = document.createElement('div');
+    inner.className = 'container';
+    inner.innerHTML = '<div class="section-head"><div class="copy"><div class="eyebrow">More stories</div><h2 class="h2"></h2></div><a class="ej-more-stories__all" href="/blogs/' + encodeURIComponent(handle) + '">See all &rarr;</a></div>';
+    inner.querySelector('h2').textContent = title;
+    var row = document.createElement('div');
+    row.className = 'journal-row';
+    cards.slice(0, rowLimit).forEach(function (card) { row.appendChild(card.cloneNode(true)); });
+    inner.appendChild(row);
+    section.appendChild(inner);
+    hub.appendChild(section);
+  }
+
+  function lastmodFor(key, mods) {
+    if (mods[key]) return mods[key];
+    var abs = location.origin + key;
+    if (mods[abs]) return mods[abs];
+    var keys = Object.keys(mods);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].indexOf(key) !== -1) return mods[keys[i]];
+    }
+    return 0;
+  }
+
+  async function loadBackendBlogs() {
+    var map = {};
+    try {
+      var apiRes = await fetch('https://ejuno-dev.skylinxtech.co/api/blogs/shopify', { mode: 'cors' });
+      if (!apiRes.ok) return map;
+      var json = await apiRes.json();
+      var list = (json && json.data && json.data.blogs) || (json && json.blogs) || [];
+      list.forEach(function (b) {
+        if (b && b.handle && b.handle !== 'default-blog' && b.handle !== 'inspiration') {
+          map[b.handle] = b.title || b.handle;
+        }
+      });
+    } catch (err) {}
+    return map;
+  }
+
+  async function discover() {
+    var articles = await loadSitemaps('articles');
+    var backendTitleMap = await loadBackendBlogs();
+    var byBlog = {};
+    articles.urls.forEach(function (u) {
+      var path = articleKey(u);
+      var h = handleFromUrl(u);
+      if (!h || !path) return;
+      if (path.split('/').filter(Boolean).length < 3) return;
+      if (!byBlog[h]) byBlog[h] = [];
+      byBlog[h].push({ url: u, path: path, lastmod: articles.mods[u] || 0 });
+    });
+    var known = existingHandles();
+    var candidateHandles = Object.keys(byBlog).filter(function (h) { return !known[h] && byBlog[h].length; });
+    Object.keys(backendTitleMap).forEach(function (h) {
+      if (!known[h] && candidateHandles.indexOf(h) === -1) candidateHandles.push(h);
+    });
+    var newHandles = candidateHandles;
+    var fetched = {};
+    for (var i = 0; i < newHandles.length; i++) {
+      var handle = newHandles[i];
+      try {
+        var html = await getText('/blogs/' + encodeURIComponent(handle));
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var eyebrowEl = doc.querySelector('.ej-insp-banner__copy .eyebrow, .utility-head .eyebrow');
+        var title = backendTitleMap[handle] || (eyebrowEl ? eyebrowEl.textContent.trim() : '');
+        var titleTag = doc.querySelector('title');
+        if (!title && titleTag) title = titleTag.textContent.replace(/\s+[–—-]\s+eJuno.*$/i, '').trim();
+        if (!title) title = handle;
+        var cards = [];
+        var seen = {};
+        doc.querySelectorAll('a.journal-card[href]').forEach(function (a) {
+          var key = articleKey(a.getAttribute('href'));
+          if (!key || seen[key]) return;
+          seen[key] = true;
+          a.setAttribute('data-blog-handle', handle);
+          cards.push(a);
+        });
+        if (!cards.length) continue;
+        fetched[handle] = { title: title, cards: cards };
+        appendMoreRow(handle, title, cards);
+      } catch (err) {}
+    }
+
+    if (!latestRow) return;
+    var pool = [];
+    latestRow.querySelectorAll('a.journal-card[href]').forEach(function (a) {
+      var key = articleKey(a.getAttribute('href'));
+      if (key) pool.push({ key: key, lastmod: lastmodFor(key, articles.mods), el: a });
+    });
+    Object.keys(fetched).forEach(function (h) {
+      fetched[h].cards.forEach(function (a) {
+        var key = articleKey(a.getAttribute('href'));
+        if (key) pool.push({ key: key, lastmod: lastmodFor(key, articles.mods), el: a });
+      });
+    });
+    var uniq = {};
+    var sorted = pool.filter(function (item) {
+      if (uniq[item.key]) return false;
+      uniq[item.key] = true;
+      return true;
+    }).sort(function (a, b) { return (b.lastmod || 0) - (a.lastmod || 0); });
+    if (sorted.length) {
+      latestRow.innerHTML = '';
+      sorted.slice(0, latestLimit).forEach(function (item) {
+        latestRow.appendChild(item.el.cloneNode(true));
+      });
+    }
+  }
+
+  discover().catch(function () {});
+})();
+
+</script>
+{%- endif -%}
 
 {% schema %}
 {
@@ -82,9 +452,9 @@
   "class": "ejuno-section",
   "settings": [
     { "type": "checkbox", "id": "hide_featured_inspiration", "label": "Hide featured story block on blog pages (list every story)", "default": true },
-    { "type": "text", "id": "feature_handle", "label": "Featured story (article handle; empty = newest)", "default": "the-best-months-to-get-married-in-italyand-where-to-go-each-season" },
+    { "type": "text", "id": "feature_handle", "label": "Featured story (article handle; empty = newest)", "default": "the-slow-wedding-movement-has-arrived-in-italy" },
     { "type": "textarea", "id": "image_overrides", "label": "Story image overrides (article-handle:theme-asset, comma separated)", "default": "the-best-months-to-get-married-in-italyand-where-to-go-each-season:ejuno-photo-09.jpg,should-you-get-married-in-a-city-coastline-or-countryside:ejuno-photo-10.jpg,will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy:ejuno-photo-11.jpg" },
-    { "type": "text", "id": "more_blogs", "label": "Other story series to list below (blog handles, comma separated)", "default": "inspiration,the-trend-edit,expert-voices,the-look,planning-tips" },
+    { "type": "text", "id": "more_blogs", "label": "Other story series to list below (blog handles, comma separated)", "default": "inspiration,the-trend-edit-1,expert-voices-1,the-look-1,planning-tips-1" },
     { "type": "range", "id": "latest_limit_inspiration", "label": "Latest stories limit on Inspiration", "min": 1, "max": 50, "step": 1, "default": 5 },
     { "type": "range", "id": "row_limit", "label": "Cards per blog row (Inspiration)", "min": 1, "max": 12, "step": 1, "default": 3 },
     {

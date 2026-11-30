@@ -1,0 +1,38 @@
+/* t639u (2026-11-17): add-on card title squeezed by the "Include in booking" pill.
+   Title and price take the full width; the pill sits below them at every width.
+   Titles wrap by words (no mid-word breaks) and clamp to 2 lines. Loaded after
+   ejuno-product-booking-theme.css / cdp.css; does not change colours or sizes. */
+body .ejuno-pdp .cdp-addon-top,
+body .ejuno-dates-modal .cdp-addon-top {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "price" "action";
+  row-gap: 6px;
+  min-width: 0;
+}
+body .ejuno-pdp .cdp-addon-include-btn,
+body .ejuno-dates-modal .cdp-addon-include-btn {
+  grid-area: action;
+  justify-self: start;
+  align-self: start;
+  margin-top: 4px;
+  max-width: 100%;
+}
+body .ejuno-pdp .cdp-addon-name,
+body .ejuno-dates-modal .cdp-addon-name {
+  grid-area: title;
+  min-width: 0;
+  max-width: 100%;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: manual;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+body .ejuno-pdp .cdp-addon-price,
+body .ejuno-dates-modal .cdp-addon-price {
+  grid-area: price;
+  min-width: 0;
+}

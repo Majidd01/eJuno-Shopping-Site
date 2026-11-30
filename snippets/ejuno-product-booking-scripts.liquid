@@ -323,7 +323,7 @@ if (ps === 'internal' && pd.venueType === 'accommodation' && invoiceData?.checkI
 const checkIn = new Date(invoiceData.checkInDate);
 const checkOut = new Date(invoiceData.checkOutDate);
 const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
-totalPrice = totalPrice * nights;
+totalPrice*=window.ejunoPN?ejunoPN(nights):nights;
 }
 if (pd.priceType === 'bundle') {
 const globalReqData = window.requestData || null;
@@ -1753,7 +1753,7 @@ Array.isArray(selectedDates) && selectedDates.length >= 2) {
 const checkInDate = new Date(selectedDates[0]);
 const checkOutDate = new Date(selectedDates[1]);
 const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
-originalPayment = originalPayment * nights;
+originalPayment*=window.ejunoPN?ejunoPN(nights):nights;
 }
 if (productSource === 'olivers_travel') {
 originalPayment = originalPayment * 1;
@@ -3874,7 +3874,7 @@ confirmBtn.textContent = 'Booking...';
 confirmBtn.style.opacity = '0.7';
 const authToken = localStorage.getItem("authToken") || "";
 const customeris = localStorage.getItem("customerId") || "";
-/* vendor-confirmation: bundle/service flow no longer reserves directly */
+/* vendor-confirmation (dead code below) */
 if (typeof hideLoaderFull === 'function') hideLoaderFull();
 window.ejunoSendVendorConfirmation(requestData, { onDone: function(){ confirmBtn.disabled = false; confirmBtn.textContent = 'Confirm & Book'; confirmBtn.style.opacity = '1'; } });
 return;
@@ -4341,7 +4341,7 @@ numberOfDays: nights || 1,
 }
 }
 }
-/* vendor-confirmation: old direct reserve below is no longer called */
+/* vendor-confirmation (dead code below) */
 if (typeof hideLoaderFull === 'function') hideLoaderFull();
 window.ejunoSendVendorConfirmation(requestData);
 return;

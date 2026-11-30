@@ -5,12 +5,19 @@
   endif
   # Trello 656: venue filter bar. Uses the picked collection, else the store's 'venues' collection.
   assign hh_venues_url = '/collections/venues'
+  # Trello 927: the hero Search (Location, Date, Guests, Budget) lists venues AND services: the all-products
+  # collection with ?scope=venues-services (ejuno-collection.js hides shop / registry products).
+  assign hh_search_url = routes.all_products_collection_url | default: '/collections/all'
   if section.settings.venues_collection != blank
     assign hh_venues_url = section.settings.venues_collection.url
   elsif collections['venues'] != blank
     assign hh_venues_url = collections['venues'].url
   endif
-  assign hh_locations = section.settings.filter_locations | newline_to_br | split: '<br />'
+  # Trello 923: Location list = the platform's hardcoded regions (snippets/ejuno-regions), same as the home regions section.
+  capture hh_region_names
+    render 'ejuno-regions'
+  endcapture
+  assign hh_locations = hh_region_names | strip | split: '|'
   assign hh_guests = section.settings.filter_guests | newline_to_br | split: '<br />'
   assign hh_budgets = section.settings.filter_budgets | split: ','
 %}
@@ -98,10 +105,10 @@
     {% if section.settings.show_filters %}
       <form
         class="home-hero-live__filters"
-        action="{{ hh_venues_url }}"
+        action="{{ hh_search_url }}"
         method="get"
         data-home-hero-filters
-        data-venues-url="{{ hh_venues_url }}"
+        data-venues-url="{{ hh_search_url }}"
         aria-label="{{ section.settings.filters_button_label | escape }}"
       >
         <label class="hh-field">
@@ -158,7 +165,7 @@
             <option value="200000-">&gt; &euro;200.000</option>
           </select>
         </label>
-        {%- assign hh_btn = section.settings.filters_button_label | default: 'Search' -%}{%- if hh_btn == 'Find' or hh_btn == 'Find venues' or hh_btn == 'Search' -%}{%- assign hh_btn = 'Find a Venue' -%}{%- endif -%}{%- comment -%} Trello 740 {%- endcomment -%}
+        {%- assign hh_btn = section.settings.filters_button_label | default: 'Search' -%}{%- assign hh_btn_l = hh_btn | downcase | strip -%}{%- if hh_btn_l == 'find' or hh_btn_l == 'find venues' or hh_btn_l == 'find a venue' -%}{%- assign hh_btn = 'Search' -%}{%- endif -%}{%- comment -%} Trello 927: the button reads "Search" (was "Find a Venue", Trello 740) {%- endcomment -%}
         <button type="submit" class="home-hero-live__filters-btn">{{ hh_btn }}</button>
       </form>
     {% endif %}
@@ -548,9 +555,11 @@
       form.dataset.bound = '1';
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var base = (form.getAttribute('data-venues-url') || '/collections/venues').replace(/\/$/, '');
+        var base = (form.getAttribute('data-venues-url') || '/collections/all').replace(/\/$/, '');
         var guests = form.querySelector('[data-hh-guests]').value;
         var params = new URLSearchParams();
+        // Trello 927: venues and services together (shop / registry products are left out).
+        params.set('scope', 'venues-services');
         var loc = form.querySelector('[data-hh-location]').value;
         var date = form.querySelector('[data-hh-date]').value;
         var budget = form.querySelector('[data-hh-budget]').value;
@@ -741,6 +750,22 @@
     document.addEventListener('shopify:section:load', boot);
   })();
 </script>
+
+{%- comment -%} Trello 816: phone landscape (short viewport) layout. {%- endcomment -%}
+<style>
+@media (orientation: landscape) and (max-height: 500px) {
+  .home-hero-live__img { object-fit: cover; object-position: 50% 0%; }
+  .home-hero-live { height: 100svh; min-height: 360px; max-height: 500px; }
+  .home-hero-live__media { height: 100%; }
+  .home-hero-live__picture, .home-hero-live__img { height: 100%; }
+  .ejuno-cookie-visible .home-hero-live__content { bottom: 74px; }
+  .home-hero-live__content { top: 84px; bottom: 18px; display: flex; flex-direction: column; align-items: center; }
+  .home-hero-live__heading { font-size: clamp(26px, 4.2vw, 34px); line-height: 1.15; margin: 0; }
+  .home-hero-live__text { margin-top: 6px; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 8px rgba(255,255,255,.85); }
+  .home-hero-live__filters { margin-top: auto; }
+  .home-hero-live__chips { display: none; }
+}
+</style>
 
 {% schema %}
 {

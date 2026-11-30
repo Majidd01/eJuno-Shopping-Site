@@ -132,7 +132,14 @@
       suppressShopifyBanner();
     });
 
-    if (hasLocalChoice()) {
+    var params = {};
+    try {
+      params = Object.fromEntries(new URLSearchParams(window.location.search));
+    } catch (e) {}
+    if (params.ejuno_cookie === 'reset' || params.ejuno_cookie === '1') {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      showBar();
+    } else if (hasLocalChoice()) {
       hideBar();
     } else {
       showBar();

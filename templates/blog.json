@@ -23,9 +23,9 @@
       "type": "blog-listing",
       "settings": {
         "hide_featured_inspiration": true,
-        "feature_handle": "the-best-months-to-get-married-in-italyand-where-to-go-each-season",
-        "image_overrides": "the-best-months-to-get-married-in-italyand-where-to-go-each-season:ejuno-article-2-3.jpg,should-you-get-married-in-a-city-coastline-or-countryside:ejuno-photo-10.jpg,will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,wedding-website-must-haves-for-destination-weddings-in-italy:ejuno-article-2-2.jpg",
-        "more_blogs": "inspiration,destinations,the-trend-edits,expert-voices-1,the-look-1,planning-tips-1",
+        "feature_handle": "the-slow-wedding-movement-has-arrived-in-italy",
+        "image_overrides": "the-best-months-to-get-married-in-italyand-where-to-go-each-season:ejuno-article-2-3.jpg,the-best-months-to-get-married-in-italy-and-where-to-go-each-season:ejuno-article-2-3.jpg,should-you-get-married-in-a-city-coastline-or-countryside:ejuno-photo-10.jpg,will-your-family-and-friends-thank-youor-resent-youfor-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,will-your-family-and-friends-thank-you-or-resent-you-for-choosing-a-wedding-in-italy:ejuno-article-2-4.jpg,wedding-website-must-haves-for-destination-weddings-in-italy:ejuno-article-2-2.jpg",
+        "more_blogs": "inspiration,destinations-1,destinations,the-trend-edit-1,the-trend-edit,the-trend-edits,expert-voices-1,style-me-pretty,premimum-blog,celebration,planning-tips-1,the-look-1,real-celeberation",
         "latest_limit_inspiration": 5,
         "row_limit": 3,
         "latest_heading": "More ideas for planning in Italy",

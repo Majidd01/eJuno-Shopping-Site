@@ -1,7 +1,20 @@
-{%- comment -%} Photo swap 28 Oct: article image with an optional theme-asset override (map = array of 'handle:asset'). {%- endcomment -%}
+{%- comment -%} Photo swap: theme-asset override (map = 'handle:asset') wins when set so QA can force approved photos (e.g. #967 white feature). Else live article.image, else fallback. {%- endcomment -%}
 {%- assign eai_asset = '' -%}{%- assign eai_h = article.handle | split: '/' | last -%}
 {%- for pair in map -%}{%- assign kv = pair | strip | split: ':' -%}{%- if kv[0] == eai_h and kv[1] != blank -%}{%- assign eai_asset = kv[1] | strip -%}{%- break -%}{%- endif -%}{%- endfor -%}
-{%- if eai_asset != blank -%}<img src="{{ eai_asset | asset_url }}" alt="{{ article.title | escape }}" width="1600" height="1067" loading="{{ loading }}">
-{%- elsif article.image -%}<img src="{{ article.image | image_url: width: width }}" alt="{{ article.image.alt | default: article.title | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" loading="{{ loading }}">
-{%- elsif fallback != blank -%}<img src="{{ fallback | asset_url }}" alt="{{ article.title | escape }}" width="1672" height="941" loading="{{ loading }}">
+{%- assign eai_w = width | default: 1400 -%}
+{%- assign eai_fb = fallback | default: 'JNL-IMG-001.webp' -%}
+{%- if eai_asset != blank -%}
+<img src="{{ eai_asset | asset_url }}" srcset="{{ eai_asset | asset_url }} 1600w" sizes="(min-width: 900px) 30vw, 100vw" alt="{{ article.title | escape }}" width="1600" height="1067" loading="{{ loading }}">
+{%- elsif article.image -%}
+<img
+  src="{{ article.image | image_url: width: eai_w }}"
+  srcset="{{ article.image | image_url: width: 600 }} 600w, {{ article.image | image_url: width: 900 }} 900w, {{ article.image | image_url: width: 1400 }} 1400w, {{ article.image | image_url: width: 1800 }} 1800w"
+  sizes="(min-width: 900px) 30vw, 100vw"
+  alt="{{ article.image.alt | default: article.title | escape }}"
+  width="{{ article.image.width }}"
+  height="{{ article.image.height }}"
+  loading="{{ loading }}"
+>
+{%- elsif eai_fb != blank -%}
+<img src="{{ eai_fb | asset_url }}" srcset="{{ eai_fb | asset_url }} 1672w" sizes="(min-width: 900px) 30vw, 100vw" alt="{{ article.title | escape }}" width="1672" height="941" loading="{{ loading }}">
 {%- endif -%}

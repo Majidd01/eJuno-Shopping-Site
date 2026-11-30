@@ -1,0 +1,51 @@
+{%- comment -%}
+  #858 (2026-11-16): branded page loader. Shows the eJuno "eJ" mark in the centre of every page/section loader
+  (PDP screen loader, booking step loader, booking full-loader, vendor marketplace + vendor detail loaders).
+  The mark stays still while a plum ring spins around it. One ~3 KB PNG, cached theme asset.
+  #858 reopen (2026-11-17, QA "thumbnail logo appears too small"): circle 64->84px (mobile 56->72px), logo 36->60px (mobile 32->52px).
+  Overrides only spinner visuals; show/hide logic in the booking scripts is untouched.
+{%- endcomment -%}
+<style id="ejuno-brand-loader-css">
+html body .ejuno-pdp-screen-loader__spinner,
+html body .ejuno-booking-step-loader__spinner,
+html body .loader-wrapper .full-loader,
+html body .ejuno-vendor-marketplace__spinner,
+html body .ejuno-vendor-detail__spinner,
+html body .vd-fullpage-loader .vd-spinner{
+  position:relative !important;top:auto !important;left:auto !important;transform:none !important;
+  width:84px !important;height:84px !important;box-sizing:border-box !important;
+  border:0 !important;border-radius:50% !important;animation:none !important;
+  background:#fff url("{{ 'ejuno-apple-touch-icon.png' | asset_url }}") center / 60px 60px no-repeat !important;
+  box-shadow:0 2px 12px rgba(122,63,82,.14) !important;
+}
+html body .ejuno-pdp-screen-loader__spinner::before,
+html body .ejuno-booking-step-loader__spinner::before,
+html body .loader-wrapper .full-loader::before,
+html body .ejuno-vendor-marketplace__spinner::before,
+html body .ejuno-vendor-detail__spinner::before,
+html body .vd-fullpage-loader .vd-spinner::before{
+  content:"";position:absolute;inset:-6px;border-radius:50%;box-sizing:border-box;
+  border:3px solid rgba(122,63,82,.16);border-top-color:#7A3F52;
+  animation:ejuno-brand-loader-spin .8s linear infinite;
+}
+@keyframes ejuno-brand-loader-spin{to{transform:rotate(360deg)}}
+/* t658u (2026-11-17): no white card behind the loader logo. The step loader ("Loading your address…",
+   "Checking your details…", "Preparing next step…") keeps its full-screen overlay, the round eJuno mark with
+   its spinning ring and the text, centred, but the panel has no background, border, shadow or padding. */
+html body .ejuno-booking-step-loader__panel{
+  background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;
+  border-radius:0 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+}
+html body .ejuno-booking-step-loader__text{color:#3a2d28 !important;font-weight:600 !important;font-size:15px !important;letter-spacing:.01em}
+html body #ejuno-pkg-loader .ejuno-pkg-loader__box{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+@media (max-width:749px){
+  html body .ejuno-pdp-screen-loader__spinner,html body .ejuno-booking-step-loader__spinner,html body .loader-wrapper .full-loader,
+  html body .ejuno-vendor-marketplace__spinner,html body .ejuno-vendor-detail__spinner,html body .vd-fullpage-loader .vd-spinner{
+    width:72px !important;height:72px !important;background-size:52px 52px !important;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html body .ejuno-pdp-screen-loader__spinner::before,html body .ejuno-booking-step-loader__spinner::before,html body .loader-wrapper .full-loader::before,
+  html body .ejuno-vendor-marketplace__spinner::before,html body .ejuno-vendor-detail__spinner::before,html body .vd-fullpage-loader .vd-spinner::before{animation-duration:1.6s}
+}
+</style>

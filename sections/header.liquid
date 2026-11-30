@@ -221,7 +221,8 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s-7-4.35-7-10a4 4 0 0 1 7-2.5 4 4 0 0 1 7 2.5c0 5.65-7 10-7 10z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
         </a>
       {% endif %}
-      {% if section.settings.show_cart_icon %}
+      {%- comment -%} t788u #961: the shopping site does not sell retail products, so the header cart icon is hidden. The theme editor setting is left in place but is not used. {%- endcomment -%}
+      {% if false %}
         <button type="button" class="header-icon header-icon--cart" data-ejuno-cart-open aria-label="Open cart">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M6 6h15l-1.5 9h-12L6 6z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>

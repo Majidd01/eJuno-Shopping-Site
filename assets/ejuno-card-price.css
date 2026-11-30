@@ -68,10 +68,10 @@
   font-size: 13px;
   line-height: 1.35;
   min-height: 1.35em;
-  max-height: 1.35em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-height: none;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
 }
 
 /* Tag slot: grows with wrapped tags; row height still equalized by result-grid stretch */

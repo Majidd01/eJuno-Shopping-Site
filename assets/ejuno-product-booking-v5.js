@@ -619,6 +619,8 @@
       select.addEventListener('change', function () {
         var url = new URL(window.location.href);
         url.searchParams.set('variant', select.value);
+        /* Package switch without page reload: see ejuno-package-switch.js */
+        if (typeof window.ejunoSwitchPackage === 'function') { window.ejunoSwitchPackage(select.value, url); return; }
         window.location.href = url.toString();
       });
     }

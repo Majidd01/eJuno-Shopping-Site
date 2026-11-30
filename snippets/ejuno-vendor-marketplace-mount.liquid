@@ -4,7 +4,13 @@
 {% liquid
   assign mp_search = search_placeholder | default: 'Search by name...'
   assign mp_search_btn = search_button_label | default: 'Search'
-  assign mp_api = api_base | default: 'https://ejuno-dev.skylinxtech.co/api/vendors'
+  assign mp_api = api_base
+  if mp_api == blank
+    assign mp_api = 'https://ejuno-dev.skylinxtech.co/api/vendors'
+    if shop.permanent_domain == 'ejuno.myshopify.com'
+      assign mp_api = 'https://ejuno.skylinxtech.co/api/vendors'
+    endif
+  endif
   assign mp_detail = detail_page_url | default: '/pages/vendor-detail?id='
   assign mp_load = load_more_label | default: 'Load more vendors'
   assign mp_loading = load_more_loading | default: 'Loading…'

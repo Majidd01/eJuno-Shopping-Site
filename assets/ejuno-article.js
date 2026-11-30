@@ -57,10 +57,10 @@
         name: formData.get('name'),
         email: formData.get('email'),
         whatsapp_number: (function () {
-          // Trello 672: Italy (+39) is the default code; a number typed with its own + code is kept as typed.
+          // Trello 926: no code is preselected (the select is required); a number typed with its own + code is kept as typed.
           var num = String(formData.get('whatsapp_number') || '').trim();
           if (num.charAt(0) === '+') return num;
-          return (formData.get('whatsapp_code') || '+39') + num.replace(/^0+(?=\d{6,})/, function (z) { return (formData.get('whatsapp_code') || '+39') === '+39' ? z : ''; });
+          return (formData.get('whatsapp_code') || '') + num.replace(/^0+(?=\d{6,})/, function (z) { return (formData.get('whatsapp_code') || '') === '+39' ? z : ''; });
         })(),
         wedding_place: formData.get('wedding_place'),
         wedding_date: formData.get('wedding_date'),

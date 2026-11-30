@@ -1,0 +1,28 @@
+/* Trello 909 (reopen): Terms & Conditions in the Review billing address step */
+.cdp-addr-overlay .ejuno-tc909 { margin: 16px 0 4px; padding: 14px 16px; border: 1px solid #ded5ca; border-radius: 12px; background: #fffdf9; text-align: left; }
+.cdp-addr-overlay .ejuno-tc909__title { margin: 0 0 6px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6d645d; }
+.cdp-addr-overlay .ejuno-tc909__note { margin: 0 0 8px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #4d4540; }
+.cdp-addr-overlay .ejuno-tc909__note a { color: #7a3f52; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; overflow-wrap: anywhere; }
+.cdp-addr-overlay .ejuno-tc909__terms { max-height: 140px; overflow: auto; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #ece5dd; border-radius: 8px; background: #fff; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.55; color: #4d4540; overflow-wrap: anywhere; }
+.cdp-addr-overlay .ejuno-tc909__row { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #201c19; }
+.cdp-addr-overlay .ejuno-tc909__input { flex: 0 0 18px; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: #7a3f52; cursor: pointer; }
+.cdp-addr-overlay .ejuno-tc909__msg { margin: 8px 0 0 28px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; color: #7a3f52; font-weight: 500; }
+.cdp-addr-overlay .ejuno-tc909.is-error { border-color: #9b5068; }
+.cdp-addr-overlay .ejuno-tc909.is-error .ejuno-tc909__input { outline: 2px solid #9b5068; outline-offset: 2px; }
+/* Trello 909 (24 Nov): same box in the "Add to registry" confirm modal */
+#ejuno-service-registry-confirm .ejuno-tc909 { margin: 16px 0 4px; padding: 14px 16px; border: 1px solid #ded5ca; border-radius: 12px; background: #fffdf9; text-align: left; }
+#ejuno-service-registry-confirm .ejuno-tc909__title { margin: 0 0 6px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6d645d; }
+#ejuno-service-registry-confirm .ejuno-tc909__note { margin: 0 0 8px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #4d4540; }
+#ejuno-service-registry-confirm .ejuno-tc909__note a { color: #7a3f52; text-decoration: underline; text-underline-offset: 2px; font-weight: 500; overflow-wrap: anywhere; }
+#ejuno-service-registry-confirm .ejuno-tc909__terms { max-height: 140px; overflow: auto; margin: 0 0 10px; padding: 10px 12px; border: 1px solid #ece5dd; border-radius: 8px; background: #fff; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.55; color: #4d4540; overflow-wrap: anywhere; }
+#ejuno-service-registry-confirm .ejuno-tc909__row { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #201c19; }
+#ejuno-service-registry-confirm .ejuno-tc909__input { flex: 0 0 18px; width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: #7a3f52; cursor: pointer; }
+#ejuno-service-registry-confirm .ejuno-tc909__msg { margin: 8px 0 0 28px; font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; color: #7a3f52; font-weight: 500; }
+#ejuno-service-registry-confirm .ejuno-tc909.is-error { border-color: #9b5068; }
+#ejuno-service-registry-confirm .ejuno-tc909.is-error .ejuno-tc909__input { outline: 2px solid #9b5068; outline-offset: 2px; }
+#ejuno-service-registry-confirm .ejuno-tc909 { margin: 14px 0 6px; }
+
+/* Trello 946: hide any leftover terms title / body so only the checkbox row remains. */
+.ejuno-tc909__title,
+.ejuno-tc909__note,
+.ejuno-tc909__terms { display: none !important; }

@@ -1,0 +1,155 @@
+/* t683u PDP typography + colour consistency (venue-detail only).
+   Scale: Heading = serif 32/1.12 400 ink | Item title = sans 16/1.35 500 ink
+          Body + values = sans 16/1.6 400 #4d4540 | Label = sans 11/1.5 600 .12em uppercase muted
+          Hint = sans 13/1.5 400 muted | Link = sans 13 600 plum | Price = sans 700 plum */
+.ejuno-pdp{--ejt-ink:var(--ink,#201c19);--ejt-body:#4d4540;--ejt-muted:var(--muted,#6d645d);--ejt-plum:#7a3f52;--ejt-sans:var(--sans,Inter,system-ui,sans-serif);--ejt-serif:var(--serif,Newsreader,Georgia,serif)}
+
+/* 1. Section headings */
+.ejuno-pdp h3.ejuno-highlights__title,
+.ejuno-pdp .ejuno-ld__block h3.ejuno-highlights__title,
+.ejuno-pdp .cdp-addons-section .cdp-addons-title,
+.ejuno-pdp #ejuno-addons-mount .cdp-addons-title,
+.ejuno-pdp .ejuno-pdp-reviews__head .h3{font-family:var(--ejt-serif)!important;font-size:32px!important;line-height:1.12!important;font-weight:400!important;letter-spacing:0!important;color:var(--ejt-ink)!important;text-transform:none!important}
+
+/* 2. Body text and values */
+.ejuno-pdp .ejuno-pdp-description.article-body,
+.ejuno-pdp .ejuno-pdp-description.article-body p,
+.ejuno-pdp .ejuno-pdp-description.article-body div,
+.ejuno-pdp .ejuno-pdp-description.article-body li,
+.ejuno-pdp .ejuno-pdp-description.article-body span,
+.ejuno-pdp .ejuno-ld__lead,
+.ejuno-pdp .ejuno-ld__text,
+.ejuno-pdp .ejuno-ld__text .ejuno-ld-clamp,
+.ejuno-pdp .ejuno-ld__row dd,
+.ejuno-pdp .ejuno-ld__row dd .ejuno-ld-clamp,
+.ejuno-pdp .ejuno-ld__card p,
+.ejuno-pdp .ejuno-ld__stat strong,
+.ejuno-pdp .ejuno-pkgs .ejuno-package-desc__text,
+.ejuno-pdp .ejuno-package-desc__text,
+.ejuno-pdp .ejuno-booking-detail-row,
+.ejuno-pdp .ejuno-booking-detail-row > span{font-family:var(--ejt-sans)!important;font-size:16px!important;line-height:1.6!important;font-weight:400!important;letter-spacing:0!important;color:var(--ejt-body)!important;font-style:normal}
+.ejuno-pdp .ejuno-pdp-description.article-body strong,
+.ejuno-pdp .ejuno-pdp-description.article-body b,
+.ejuno-pdp .ejuno-ld__lead strong,.ejuno-pdp .ejuno-ld__lead b,
+.ejuno-pdp .ejuno-ld__text strong,.ejuno-pdp .ejuno-ld__text b,
+.ejuno-pdp .ejuno-ld__card p strong,.ejuno-pdp .ejuno-ld__card p b,
+.ejuno-pdp .ejuno-ld__row dd strong,.ejuno-pdp .ejuno-ld__row dd b,
+.ejuno-pdp .ejuno-package-desc__text strong,.ejuno-pdp .ejuno-package-desc__text b{font-family:var(--ejt-sans)!important;font-weight:600!important;color:var(--ejt-ink)!important}
+/* inline labels inside booking detail rows ("Location:", "Price per Night:") */
+.ejuno-pdp .ejuno-booking-detail-row > b{font-family:var(--ejt-sans)!important;font-size:16px!important;line-height:1.6!important;font-weight:600!important;color:var(--ejt-ink)!important}
+
+/* 3. Small uppercase labels */
+.ejuno-pdp .ejuno-ld__stat small,
+.ejuno-pdp .ejuno-ld__row dt,
+.ejuno-pdp .ejuno-ld__sub,
+.ejuno-pdp .ejuno-ld__card small,
+.ejuno-pdp .ejuno-pkg-summary__label,
+.ejuno-pdp .ejuno-package-desc__label,
+.ejuno-pdp .ejuno-pkgs__count,
+.ejuno-pdp .ejuno-booking-field__label{font-family:var(--ejt-sans)!important;font-size:11px!important;line-height:1.5!important;font-weight:600!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:var(--ejt-muted)!important}
+
+/* 4. Muted hints / secondary notes */
+.ejuno-pdp .ejuno-pkgs__hint,
+.ejuno-pdp .cdp-addons-subtitle,
+.ejuno-pdp .cdp-addon-desc,
+.ejuno-pdp .ejuno-booking-detail-row > small,
+.ejuno-pdp .ejuno-min-stay small,
+.ejuno-pdp .ejuno-pkg-summary__value--empty,
+.ejuno-pdp .ejuno-pdp-reviews__summary{font-family:var(--ejt-sans)!important;font-size:13px!important;line-height:1.5!important;font-weight:400!important;letter-spacing:0!important;color:var(--ejt-muted)!important}
+.ejuno-pdp .ejuno-min-stay > span{font-family:var(--ejt-sans)!important;font-size:13px!important;line-height:1.5!important;color:var(--ejt-body)!important}
+.ejuno-pdp .ejuno-min-stay > span strong{font-weight:600!important;color:var(--ejt-ink)!important}
+
+/* 5. Item titles (package + add-on names) */
+.ejuno-pdp .ejuno-pkg-card__name,
+.ejuno-pdp .cdp-addons-section .cdp-addon-name,
+.ejuno-pdp .cdp-addon-name{font-family:var(--ejt-sans)!important;font-size:16px!important;line-height:1.35!important;font-weight:500!important;letter-spacing:0!important;color:var(--ejt-ink)!important}
+
+/* 6. Text links */
+.ejuno-pdp .ejuno-ld__more,
+.ejuno-pdp .ejuno-pkg-summary__link{font-family:var(--ejt-sans)!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;color:var(--ejt-plum)!important}
+.ejuno-pdp .ejuno-ld__more:hover,.ejuno-pdp .ejuno-pkg-summary__link:hover{color:#5f2f40!important}
+
+/* 7. Prices + season badges */
+.ejuno-pdp .ejuno-pkg-card__price,
+.ejuno-pdp .ejuno-package-desc__price{font-family:var(--ejt-sans)!important;font-size:17px!important;line-height:1.3!important;font-weight:700!important;color:var(--ejt-plum)!important}
+.ejuno-pdp .ejuno-pkg-card__season,
+.ejuno-pdp .ejuno-package-desc__price .ejuno-package-season{font-size:10.5px!important;font-weight:600!important;color:var(--ejt-plum)!important}
+
+/* 8. Chips (amenities, events) */
+.ejuno-pdp .ejuno-ld__chips li{font-family:var(--ejt-sans)!important;font-size:13px!important;font-weight:500!important;color:var(--ejt-plum)!important}
+
+@media (max-width:749px){
+  .ejuno-pdp h3.ejuno-highlights__title,
+  .ejuno-pdp .ejuno-ld__block h3.ejuno-highlights__title,
+  .ejuno-pdp .cdp-addons-section .cdp-addons-title,
+  .ejuno-pdp #ejuno-addons-mount .cdp-addons-title,
+  .ejuno-pdp .ejuno-pdp-reviews__head .h3{font-size:28px!important}
+}
+
+/* ===== Trello PDP typography reopen (23 Nov 2026) =====
+   One size per text type:  heading 32/1.12 (28 mobile) | body + values 16/1.6 | item title + price 16/1.4
+   label 11/1.5 600 uppercase | small text (hints, chips, links, badges) 13/1.5 | buttons 16/24 600 | bold 600 */
+
+/* stray system font: room details ("Sleeps >250 Guests") use Inter; bold is 600 */
+.ejuno-pdp .ejuno-roomdetails,.ejuno-pdp .ejuno-roomdetails *,.ejuno-pdp .roomdetail-item,.ejuno-pdp .roomdetail-item span,
+.ejuno-pdp .ejuno-pdp-quickfacts,.ejuno-pdp .ejuno-pdp-quickfacts *:not(i):not(svg):not(path){font-family:var(--ejt-sans)!important}
+.ejuno-pdp .roomdetail-item span{font-size:16px!important;line-height:1.6!important;color:var(--ejt-body)!important}
+.ejuno-pdp .ejuno-roomdetails b,.ejuno-pdp .ejuno-roomdetails strong,.ejuno-pdp .ejuno-pdp-quickfacts b,.ejuno-pdp .ejuno-pdp-quickfacts strong,
+.ejuno-pdp .ejuno-ld__stat strong{font-weight:600!important;color:var(--ejt-ink)!important}
+
+/* sidebar heading = the other section headings */
+.ejuno-pdp #ejuno-request-availability > h3,
+.ejuno-pdp .ejuno-booking-card > h3{font-family:var(--ejt-serif)!important;font-size:32px!important;line-height:1.12!important;font-weight:400!important;letter-spacing:0!important;color:var(--ejt-ink)!important;margin:0 0 16px!important}
+.ejuno-pdp-rec__head h2,.ejuno-pdp-rec__head .h2{font-family:var(--ejt-serif,Newsreader,Georgia,serif)!important;font-size:32px!important;line-height:1.12!important;font-weight:400!important}
+.ejuno-pdp-rec__head .ejuno-pdp-rec__lead{font-size:16px!important;line-height:1.6!important;color:#4d4540!important}
+
+/* package cards: name and price the same size and line-height */
+.ejuno-pdp .ejuno-pkg-card__name,
+.ejuno-pdp .ejuno-pkg-card__price,
+.ejuno-pdp .ejuno-package-desc__price,
+.ejuno-pdp .ejuno-pkg-summary__price{font-size:16px!important;line-height:1.4!important}
+.ejuno-pdp .ejuno-pkg-card__price,.ejuno-pdp .ejuno-package-desc__price,.ejuno-pdp .ejuno-pkg-summary__price{font-weight:700!important;color:var(--ejt-plum)!important}
+
+/* one small-text size (13px) and one label size (11px) */
+.ejuno-pdp .ejuno-pkg-card__season,
+.ejuno-pdp .ejuno-package-desc__price .ejuno-package-season{font-size:11px!important;line-height:1.5!important}
+.ejuno-pdp .ejuno-pdp-category-badge,.ejuno-pdp .venue-category-badge{font-size:13px!important;line-height:1.5!important}
+/* values in the sidebar (date, package) are values like everywhere else: 16px */
+.ejuno-pdp .ejuno-booking-field__value,
+.ejuno-pdp .ejuno-pkg-summary__value,
+.ejuno-pdp .ejuno-pkg-summary__value--empty{font-family:var(--ejt-sans)!important;font-size:16px!important;line-height:1.5!important}
+.ejuno-pdp .ejuno-pkg-summary__value--empty{color:var(--ejt-muted)!important}
+
+/* line-height: chips, hints, links and small text all 1.5; body 1.6 */
+.ejuno-pdp .ejuno-ld__chips li,
+.ejuno-pdp .ejuno-ld__more,
+.ejuno-pdp .ejuno-pkg-summary__link,
+.ejuno-pdp .ejuno-pkgs__hint,
+.ejuno-pdp .ejuno-booking-detail-row > small,
+.ejuno-pdp .ejuno-min-stay > span{line-height:1.5!important}
+
+/* buttons: 16px / 24px everywhere, incl. "View all media" on mobile */
+.ejuno-pdp .pdp-gallery__more,
+.ejuno-pdp .pdp-titlebar .btn,
+.ejuno-pdp .ejuno-booking-card .btn.primary,
+.ejuno-pdp .ejuno-booking-submit{font-family:var(--ejt-sans)!important;font-size:16px!important;line-height:24px!important;font-weight:600!important;letter-spacing:0!important}
+
+/* spacing: same gaps on desktop and mobile */
+.ejuno-pdp .pdp-titlebar > .btn.primary{margin-top:16px!important}
+.ejuno-pdp .ejuno-pdp-description.article-body{margin:16px 0 24px!important}
+.ejuno-pdp .ejuno-booking-card .ejuno-pdp-booking-ui > .btn.primary,
+.ejuno-pdp .ejuno-booking-submit{margin-top:16px!important}
+
+/* highlight cards + hints + recommended cards on the PDP follow the same scale */
+.ejuno-pdp .highlight-card__text{font-family:var(--ejt-sans)!important;font-size:13px!important;line-height:1.5!important;font-weight:500!important}
+.ejuno-pdp .ejuno-service-registry-hint{font-size:13px!important;line-height:1.5!important}
+.ejuno-pdp-rec .result-card .tag{font-size:11px!important;line-height:1.5!important}
+.ejuno-pdp-rec .result-card .result-meta{font-size:13px!important;line-height:1.5!important}
+.ejuno-pdp-rec .result-card .ejuno-card-price__amount{font-size:16px!important;line-height:1.4!important}
+.ejuno-pdp-rec .result-card .ejuno-card-price__label{line-height:1.5!important}
+
+@media (max-width:749px){
+  .ejuno-pdp #ejuno-request-availability > h3,
+  .ejuno-pdp .ejuno-booking-card > h3,
+  .ejuno-pdp-rec__head h2,.ejuno-pdp-rec__head .h2{font-size:28px!important}
+}

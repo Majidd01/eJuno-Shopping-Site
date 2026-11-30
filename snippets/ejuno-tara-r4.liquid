@@ -1,0 +1,97 @@
+{% comment %}
+  Trello 835 (Tara Round 4): typography, colour, banner and spacing overrides,
+  plus the 1200x630 share image. Render from the document head.
+{% endcomment %}
+
+{%- if late -%}
+<style id="ejuno-tara-r4-late">
+/* 835 reopen: Inter + two button styles on the phone-menu CTAs (header buttons move into this menu). Loaded late so it wins over header.liquid. */
+html body .mobile-nav__foot a.mobile-nav__wedding-cta,
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:not(#ej689r4),
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:not(#ejbtn9b):not(#ejbtn9c),
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c) {
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: #7A3F52 !important;
+  border: 1px solid #7A3F52 !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 44px !important;
+  padding: 10px 18px !important;
+}
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:hover,
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:focus-visible,
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c):hover,
+html body .mobile-nav__foot a.mobile-nav__wedding-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c):focus-visible {
+  background: #5E3140 !important;
+  border-color: #5E3140 !important;
+  color: #fff !important;
+}
+html body .mobile-nav__foot a.mobile-nav__beside-cta,
+html body .mobile-nav__foot a.mobile-nav__beside-cta:not(#ej689r4),
+html body .mobile-nav__foot a.mobile-nav__beside-cta:not(#ejbtn9b):not(#ejbtn9c),
+html body .mobile-nav__foot a.mobile-nav__beside-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c) {
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  background: transparent !important;
+  border: 1px solid #7A3F52 !important;
+  color: #7A3F52 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 44px !important;
+  padding: 10px 18px !important;
+}
+html body .mobile-nav__foot a.mobile-nav__beside-cta:hover,
+html body .mobile-nav__foot a.mobile-nav__beside-cta:focus-visible,
+html body .mobile-nav__foot a.mobile-nav__beside-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c):hover,
+html body .mobile-nav__foot a.mobile-nav__beside-cta:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c):focus-visible {
+  background: #f6f1eb !important;
+  border-color: #5E3140 !important;
+  color: #5E3140 !important;
+}
+html body .mobile-nav__foot a.mobile-nav__beside-cta.is-active,
+html body .mobile-nav__foot a.mobile-nav__beside-cta[aria-current="page"],
+html body .mobile-nav__foot a.mobile-nav__beside-cta.is-active:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c),
+html body .mobile-nav__foot a.mobile-nav__beside-cta[aria-current="page"]:not(#ej689r4):not(#ejbtn9b):not(#ejbtn9c) {
+  background: #7A3F52 !important;
+  border-color: #7A3F52 !important;
+  color: #fff !important;
+}
+</style>
+{%- else -%}
+{%- unless ejuno_tara_r4_rendered -%}
+{%- assign ejuno_tara_r4_rendered = true -%}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;500;600&display=swap">
+{{ 'ejuno-tara-r4.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign ej_og = 'ejuno-og-share.jpg' | asset_url
+  if ej_og contains 'http'
+    assign ej_og_abs = ej_og
+  else
+    assign ej_og_abs = 'https:' | append: ej_og
+  endif
+-%}
+<meta property="og:image" content="{{ ej_og_abs }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ ej_og_abs }}">
+{%- endunless -%}
+{%- endif -%}

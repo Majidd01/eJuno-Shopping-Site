@@ -1,0 +1,432 @@
+/* Trello 835 — Tara Round 4 look-and-feel overrides.
+   Loaded after ejuno.css. Do not edit ejuno.css. */
+
+:root {
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --berry: #7A3F52;
+  --berry-dark: #5E3140;
+  --plum: #7A3F52;
+  --canvas: #f6f1eb;
+  --shadow: none;
+  --shadow2: none;
+}
+
+/* Headings + article body use Newsreader instead of system Georgia. */
+.h1, .h2, .h3,
+h1, h2, h3,
+.serif,
+.logo,
+.article-body,
+.article-body h2,
+.journal-card h3,
+.dest-copy h3,
+.tool-link h3,
+.benefit h3,
+.footer h4,
+.value-strip strong,
+.result-card h3,
+.result-card__title,
+.feature-copy h1,
+.story h3,
+.quote-card h3,
+.metric strong,
+.pullquote,
+.region-copy h3,
+.ej-cols__item h3 {
+  font-family: var(--serif) !important;
+}
+
+/* Buttons: only two styles — filled (primary) and outline (secondary/ghost). Inter throughout. */
+.btn,
+.btn.primary,
+.btn.secondary,
+.btn.ghost,
+a.btn,
+button.btn,
+.header-cta,
+.header-cta__label,
+.header-beside-cta,
+.ejuno-cookie__btn {
+  font-family: Inter, var(--sans), "Helvetica Neue", Arial, sans-serif !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.btn.primary,
+a.btn.primary,
+button.btn.primary,
+.header .header-cta,
+.header .header-cta.header-cta--wedding,
+.header .header-cta.is-active,
+[data-mobile-nav] .header-cta,
+.tools-band .tools-cta__btn {
+  background: #7A3F52 !important;
+  border: 1px solid #7A3F52 !important;
+  color: #fff !important;
+}
+
+.btn.primary:hover,
+a.btn.primary:hover,
+.header .header-cta:hover,
+.tools-band .tools-cta__btn:hover {
+  background: #5E3140 !important;
+  border-color: #5E3140 !important;
+  color: #fff !important;
+}
+
+.btn.secondary,
+.btn.ghost,
+a.btn.secondary,
+a.btn.ghost,
+button.btn.secondary,
+button.btn.ghost,
+.header .header-beside-cta,
+[data-mobile-nav] .header-beside-cta {
+  background: transparent !important;
+  border: 1px solid #7A3F52 !important;
+  color: #7A3F52 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none !important;
+}
+
+.btn.secondary:hover,
+.btn.ghost:hover,
+.header .header-beside-cta:hover {
+  background: rgba(122, 63, 82, 0.08) !important;
+  color: #5E3140 !important;
+  border-color: #5E3140 !important;
+}
+
+/* Body/action links in plum. Nav stays muted; pink only for the active item (and logo J). */
+main a:not(.btn):not(.journal-card):not(.tool-link):not(.dest):not(.result-card) {
+  /* keep inherit for most cards; underline links in copy get plum via explicit content links */
+}
+.article-body a,
+.lead a,
+.footer-legal__terms,
+.ejuno-cookie__link {
+  color: #7A3F52 !important;
+}
+.nav a:hover,
+.nav a.active,
+.header .nav a.active,
+.header .nav a.is-active {
+  color: #9B5068 !important;
+}
+.logo b { color: #9B5068 !important; }
+.footer a { color: #ddd1c5 !important; }
+.footer a:hover { color: #fff !important; }
+
+/* Remove small all-caps labels above headings (PLANNING TOOLS, INSPIRATION, TRUSTED PROFESSIONALS, etc.). */
+.eyebrow,
+.section-head .eyebrow,
+.banner-copy .eyebrow,
+.b2b-copy .eyebrow,
+.home-hero-copy .eyebrow,
+.journal-card .eyebrow,
+.partner-section-head .eyebrow,
+.feature-copy .eyebrow,
+.review-copy .eyebrow {
+  display: none !important;
+}
+
+/* Sharper corners, no soft shadows on cards / photos / banners. Buttons stay round. */
+.dest,
+.journal-card,
+.full-banner,
+.full-banner img,
+.article-hero-img,
+.result-card,
+.result-card img,
+.benefit,
+.quote-card,
+.metric,
+.story,
+.feature-story,
+.tools-band--list .tools-photo,
+.pdp-gallery img,
+.booking-card,
+.market-search,
+.fact,
+.plan-map,
+.plan-step,
+.plan-tool,
+.website-preview,
+.registry-layout,
+.check-shell,
+.budget-card,
+.guest-panel,
+.round,
+.modal-box,
+.review-hero__media img,
+.portfolio-grid img,
+.partner-benefits .ej-cols__media,
+.chip:not(.ejuno-vendor-tab-chip):not(.ejuno-facet-pill__trigger),
+.tag {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Vendor marketplace / collection filter pills stay rounded to match UI. */
+.chip.ejuno-vendor-tab-chip,
+.chip.ejuno-facet-pill__trigger,
+.ejuno-facet-pill__trigger {
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+/* One warm cream background everywhere. White only for cards and forms. */
+body,
+.tools-band,
+.value-strip > div,
+.section.tools-band,
+.partner-benefits,
+.partner-journey {
+  background: var(--canvas, #f6f1eb) !important;
+}
+.value-strip { background: var(--line); }
+.journal-card,
+.journal-card .body,
+.benefit,
+.quote-card,
+.metric,
+.booking-card,
+.market-search,
+.modal-box,
+.fact,
+.form-grid,
+input, select, textarea,
+.guest-panel,
+.result-card,
+.result-body,
+.story .body {
+  background-color: var(--paper, #fffdf9);
+}
+
+/* Homepage article titles: 1–2 sizes smaller so they wrap less. */
+.journal-card h3,
+.journal-row .journal-card h3,
+.home-journal h3 {
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+}
+.journal-card:first-child h3 {
+  font-size: 24px !important;
+}
+@media (max-width: 760px) {
+  .journal-card h3,
+  .journal-card:first-child h3 { font-size: 20px !important; }
+}
+
+/* Vendors banner: stronger soft dark shade on the left behind the text. */
+.full-banner::after,
+.full-banner--bnr1::after {
+  background: linear-gradient(90deg, rgba(22,18,15,.72) 0%, rgba(22,18,15,.42) 38%, rgba(22,18,15,.10) 68%, transparent 100%) !important;
+}
+@media (max-width: 760px) {
+  .full-banner::after,
+  .full-banner--bnr1::after {
+    background: linear-gradient(0deg, rgba(22,18,15,.78) 0%, rgba(22,18,15,.45) 50%, rgba(22,18,15,.12) 100%) !important;
+  }
+}
+
+/* “Not sure where to start?” — plain dark plum section, centred, no photo. */
+.full-banner.full-banner--plain {
+  background: #7A3F52 !important;
+  min-height: 280px !important;
+  height: auto !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: hidden;
+}
+.full-banner.full-banner--plain img,
+.full-banner.full-banner--plain picture,
+.full-banner.full-banner--plain::after {
+  display: none !important;
+}
+.full-banner.full-banner--plain .banner-copy {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: min(640px, 90%);
+  margin: 48px auto;
+  text-align: center;
+  color: #fff;
+}
+.full-banner.full-banner--plain .banner-copy .h2,
+.full-banner.full-banner--plain .banner-copy p {
+  color: #fff;
+  text-shadow: none;
+}
+.full-banner.full-banner--plain .banner-copy .btn.primary {
+  background: #fff !important;
+  border-color: #fff !important;
+  color: #7A3F52 !important;
+}
+.full-banner.full-banner--plain .banner-copy .btn.primary:hover {
+  background: #f6f1eb !important;
+  border-color: #f6f1eb !important;
+  color: #5E3140 !important;
+}
+
+/* Planning Tools: thin icons, no pink circles, no numbers. */
+.tools-band .tool-icon {
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: #7A3F52 !important;
+  padding: 0 !important;
+}
+.tools-band .tool-icon svg { width: 22px; height: 22px; }
+.tools-band .num { display: none !important; }
+.tools-band--list .tool-link:hover h3,
+.tools-band--list .tool-link:focus-visible h3 {
+  color: #7A3F52 !important;
+}
+
+/* Partner page: same content width as the homepage; sentence-case headings already in liquid. */
+.partner-benefits .container,
+.partner-journey .container,
+.template-page-vendor .container,
+.template-page-vendor-onboarding .container {
+  width: min(var(--max), calc(100% - 2 * var(--gutter))) !important;
+  max-width: var(--max);
+}
+.partner-benefits .ej-cols,
+.partner-benefits .benefit-grid {
+  width: 100%;
+  max-width: none;
+}
+.ej-cols__icon {
+  background: none !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  color: #7A3F52 !important;
+  margin-bottom: 10px;
+}
+
+/* Cookie banner must not cover footer links. */
+body.ejuno-cookie-visible {
+  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.ejuno-cookie-visible .footer {
+  padding-bottom: 24px;
+}
+@media (max-width: 720px) {
+  body.ejuno-cookie-visible {
+    padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Footer: only one logo (the top one). Keep legal bar as copy | links. */
+.footer-legal__brand { display: none !important; }
+.footer-legal__inner {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+/* Trello 835 reopen (Nov 13): cards, photos and banners are sharp (0). Buttons stay pill-shaped. */
+.journal-card img,
+.journal-row img,
+.full-banner,
+.full-banner img,
+.full-banner picture,
+.full-banner.full-banner--plain,
+.article-hero-img,
+.feature-story img,
+.story img,
+.tools-band--list .tools-photo,
+.tools-band--list .tools-photo img {
+  border-radius: 0 !important;
+}
+
+/* Trello 835 (12 Nov, Khadija) — one banner style everywhere.
+   Plum banners: same plum #7A3F52 background (homepage "Not sure where to start?" and the
+   planning-page CTA, which used #5E2A3D). All banner text white. All banner buttons identical:
+   white pill, plum text, Inter 16/600, 48px tall, 0 24px padding; hover cream + dark plum text.
+   The vendors photo banner keeps its photo + dark shade but uses the same button. */
+.full-banner.full-banner--plain,
+.plan-cta.plan-cta--plum {
+  background: #7A3F52 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.full-banner .banner-copy .h2,
+.full-banner .banner-copy h2,
+.plan-cta.plan-cta--plum .plan-cta__heading,
+.plan-cta.plan-cta--plum .plan-cta__heading-line,
+.plan-cta.plan-cta--plum .plan-cta__heading-accent {
+  color: #fff !important;
+  font-family: var(--serif) !important;
+  font-weight: 400 !important;
+  font-size: clamp(28px, 3vw, 38px) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+  text-shadow: none !important;
+}
+.full-banner .banner-copy p,
+.plan-cta.plan-cta--plum .plan-cta__text {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-family: Inter, var(--sans), "Helvetica Neue", Arial, sans-serif !important;
+  font-size: clamp(15px, 1.35vw, 17px) !important;
+  line-height: 1.6 !important;
+}
+.full-banner .banner-copy .btn,
+.full-banner .banner-copy .btn.primary,
+.full-banner.full-banner--plain .banner-copy .btn.primary,
+.plan-cta.plan-cta--plum .btn,
+.plan-cta.plan-cta--plum .btn.primary,
+.plan-cta.plan-cta--plum .plan-cta__btn {
+  background: #fff !important;
+  border: 1px solid #fff !important;
+  color: #7A3F52 !important;
+  font-family: Inter, var(--sans), "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  border-radius: 999px !important;
+  min-height: 48px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+.full-banner .banner-copy .btn:hover,
+.full-banner .banner-copy .btn.primary:hover,
+.full-banner.full-banner--plain .banner-copy .btn.primary:hover,
+.plan-cta.plan-cta--plum .btn:hover,
+.plan-cta.plan-cta--plum .btn.primary:hover,
+.plan-cta.plan-cta--plum .plan-cta__btn:hover {
+  background: #f6f1eb !important;
+  border-color: #f6f1eb !important;
+  color: #5E3140 !important;
+}
+.full-banner .banner-copy .btn,
+.plan-cta.plan-cta--plum .btn {
+  text-shadow: none !important;
+}
+/* Plain plum banner: keep the copy centred on phones (ejuno.css sets right:24px). */
+.full-banner.full-banner--plain .banner-copy {
+  right: auto !important;
+}
+@media (max-width: 760px) {
+  .full-banner.full-banner--plain .banner-copy {
+    width: calc(100% - 48px) !important;
+    margin: 48px auto !important;
+  }
+}

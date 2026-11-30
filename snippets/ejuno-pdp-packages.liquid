@@ -1,0 +1,89 @@
+{%- comment -%}
+  Trello 874 (t645u, 2026-11-17): Packages live in the LEFT content column (moved out of the
+  "Plan around this venue" booking card). Selectable package cards (native radio group).
+  No package is selected by default: the hidden #ejuno-variant-select keeps an empty option
+  selected until the couple picks a card (or the URL already carries ?variant=).
+  The hidden select stays the single source of truth for the existing scripts
+  (ejuno-product-booking-v5.js -> ejunoSwitchPackage, booking scripts [name='id'] change,
+  package details/clamp/loader/min-stay). Behaviour: assets/ejuno-pdp-packages.js.
+{%- endcomment -%}
+{%- liquid
+  assign ej_pk_sel = product.selected_variant
+  assign ej_pk_count = product.variants.size
+  assign ej_pk_heading = 'Choose your package'
+  if ej_pk_count == 1
+    assign ej_pk_heading = 'Your package'
+  endif
+-%}
+<section
+  id="ejuno-packages"
+  class="ejuno-pkgs ejuno-booking-package-field ejuno-pdp-booking-ui{% unless ej_pk_sel %} ejuno-pkgs--none{% endunless %}"
+  data-ejuno-packages
+  data-ejuno-pkg-count="{{ ej_pk_count }}"
+  data-ejuno-pkg-selected="{% if ej_pk_sel %}{{ ej_pk_sel.id }}{% endif %}"
+  aria-labelledby="ejuno-packages-title"
+  tabindex="-1"
+>
+  <div class="ejuno-pkgs__head">
+    <h3 id="ejuno-packages-title" class="ejuno-highlights__title ejuno-pkgs__title">{{ ej_pk_heading }}</h3>
+    <span class="ejuno-pkgs__count">{{ ej_pk_count }} {% if ej_pk_count == 1 %}package{% else %}packages{% endif %}</span>
+  </div>
+  <p class="ejuno-pkgs__hint" data-ejuno-pkgs-hint>Select a package to see what's included, then pick your dates.</p>
+  <p class="ejuno-pkgs__error" data-ejuno-pkgs-error role="alert" hidden>Please select a package to request availability.</p>
+
+  <div class="ejuno-pkgs__list" role="radiogroup" aria-labelledby="ejuno-packages-title" aria-describedby="ejuno-packages-hint-sr">
+    <span id="ejuno-packages-hint-sr" class="ejuno-pkgs__sr">Select one package</span>
+    {%- for variant in product.variants -%}
+      {%- liquid
+        assign ej_pk_checked = false
+        if ej_pk_sel and variant.id == ej_pk_sel.id
+          assign ej_pk_checked = true
+        endif
+      -%}
+      <label class="ejuno-pkg-card{% if ej_pk_checked %} is-selected{% endif %}{% unless variant.available %} is-disabled{% endunless %}" data-ejuno-pkg-card data-variant-id="{{ variant.id }}">
+        <input
+          class="ejuno-pkg-card__input"
+          type="radio"
+          name="ejuno_package_choice"
+          value="{{ variant.id }}"
+          {% if ej_pk_checked %}checked{% endif %}
+          {% unless variant.available %}disabled{% endunless %}
+        >
+        <span class="ejuno-pkg-card__radio" aria-hidden="true"></span>
+        <span class="ejuno-pkg-card__body">
+          <span class="ejuno-pkg-card__name">{% render 'ejuno-cap-first', name: variant.title %}</span>
+          <span class="ejuno-pkg-card__meta">
+            {%- if variant.price > 0 -%}
+              <span class="ejuno-pkg-card__price">{{ variant.price | money_without_trailing_zeros }}</span><small class="ejuno-pkg-card__unit" data-ejuno-pkg-unit hidden>per guest</small>
+            {%- endif -%}
+            <span class="ejuno-pkg-card__season" data-ejuno-pkg-season hidden></span>
+            {%- unless variant.available -%}<span class="ejuno-pkg-card__na">Unavailable</span>{%- endunless -%}
+          </span>
+        </span>
+        <span class="ejuno-pkg-card__check" aria-hidden="true">Selected</span>
+      </label>
+    {%- endfor -%}
+  </div>
+
+  {%- if ej_pk_count > 1 -%}
+    <div class="ejuno-booking-select-wrap ejuno-pkgs__native" aria-hidden="true">
+      <select id="ejuno-variant-select" class="ejuno-booking-select" name="id" tabindex="-1" aria-hidden="true" autocomplete="off">
+        <option value="" {% unless ej_pk_sel %}selected{% endunless %}>Select a package</option>
+        {%- for variant in product.variants -%}
+          <option
+            value="{{ variant.id }}"
+            {% if ej_pk_sel and variant.id == ej_pk_sel.id %}selected{% endif %}
+            {% unless variant.available %}disabled{% endunless %}
+          >{% render 'ejuno-cap-first', name: variant.title %} — {% render 'ejuno-money', cents: variant.price %}</option>
+        {%- endfor -%}
+      </select>
+    </div>
+  {%- endif -%}
+</section>
+{{ 'ejuno-pdp-packages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-pdp-packages.js' | asset_url }}" defer></script>
+{%- comment -%} t674u: Trello 891 mobile Request availability under the title + Trello 888 Add-ons available button. {%- endcomment -%}
+{{ 'ejuno-pdp-quick-actions.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-pdp-quick-actions.js' | asset_url }}" defer></script>
+
+<script src="{{ 'ejuno-package-case-943.js' | asset_url }}" defer></script>

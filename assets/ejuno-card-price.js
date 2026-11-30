@@ -54,9 +54,53 @@
     amounts.push(n / 100);
   }
 
+  /* Trello 875 (t677u): eJuno API package/variant (major units). Fixed-day packages (flexibleDays false) are priced
+     for their whole fixed stay: backend totalPackagePrice when present, else price x minimumStayDays. Flexible: price. */
+  function isFixedPkg(pkg) {
+    var f = pkg && pkg.flexibleDays;
+    return f === false || f === 'false' || f === 'NO' || f === 'No' || f === 'no';
+  }
+  function apiPkgAmount(pkg) {
+    if (!pkg) return NaN;
+    var price = toNumber(pkg.price != null && pkg.price !== '' ? pkg.price : pkg.amount);
+    if (isFixedPkg(pkg)) {
+      var total = toNumber(pkg.totalPackagePrice);
+      if (total > 0) return total;
+      var n = Math.floor(toNumber(pkg.minimumStayDays));
+      if (price > 0 && n > 0) return price * n;
+    }
+    return price;
+  }
+  function isApiPkg(v) {
+    return !!v && typeof v === 'object' && ('flexibleDays' in v || 'minimumStayDays' in v || 'totalPackagePrice' in v || 'variantId' in v);
+  }
+  function apiPackages(product) {
+    if (!product || typeof product !== 'object') return [];
+    var list = Array.isArray(product.productPackages) && product.productPackages.length ? product.productPackages : product.variants;
+    if (!Array.isArray(list) || !list.length || !list.some(isApiPkg)) return [];
+    return list.filter(function (x) { return x && (x.status == null || x.status === 'active'); });
+  }
+  /* { amount, fixed, count } for the cheapest displayed package, or null. */
+  function apiMin(product) {
+    var best = null;
+    var pk = apiPackages(product);
+    pk.forEach(function (pkg) {
+      var a = apiPkgAmount(pkg);
+      if (!(a > 0)) return;
+      if (!best || a < best.amount) best = { amount: a, fixed: isFixedPkg(pkg) };
+    });
+    if (best) best.count = pk.length;
+    return best;
+  }
+
   function collectAmounts(product) {
     var amounts = [];
     if (!product || typeof product !== 'object') return amounts;
+    var apk = apiPackages(product);
+    if (apk.length) {
+      apk.forEach(function (pkg) { var a = apiPkgAmount(pkg); if (a > 0) amounts.push(a); });
+      if (amounts.length) return amounts;
+    }
 
     if (Array.isArray(product.productPackages) && product.productPackages.length) {
       product.productPackages.forEach(function (pkg) {
@@ -133,7 +177,88 @@
     );
   }
 
+  /* Trello 875 (t677u): Shopify-rendered cards (snippets/ejuno-card-price.liquid, data-ej-pid) only know the Shopify
+     variant price (the per-night price). Read the product's packages from the eJuno API and, when the cheapest package
+     is or includes a fixed-day package, show its fixed-stay total. Flexible-only products are left exactly as rendered. */
+  var cache = {};
+  var queue = [];
+  var active = 0;
+  function apiBase() {
+    return String(window.EJUNO_API_BASE || window.EJUNO_API || '').replace(/\/$/, '');
+  }
+  function loadProduct(pid) {
+    if (cache[pid]) return cache[pid];
+    var key = 'ejCardPkg:' + pid;
+    try {
+      var hit = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (hit && Date.now() - hit.t < 300000) return (cache[pid] = Promise.resolve(hit.d));
+    } catch (e) {}
+    cache[pid] = new Promise(function (resolve) {
+      queue.push(function () {
+        fetch(apiBase() + '/products/shopify-product/' + encodeURIComponent(pid))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            var d = j && j.data ? { variants: (j.data.variants || []).map(function (v) {
+              return { variantId: v.variantId || v.id, price: v.price, status: v.status, flexibleDays: v.flexibleDays, minimumStayDays: v.minimumStayDays, totalPackagePrice: v.totalPackagePrice };
+            }) } : null;
+            try { if (d) sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {}
+            resolve(d);
+          })
+          .catch(function () { resolve(null); })
+          .then(function () { active--; pump(); });
+      });
+      pump();
+    });
+    return cache[pid];
+  }
+  function pump() {
+    while (active < 6 && queue.length) { active++; queue.shift()(); }
+  }
+  function fixCard(el) {
+    if (el.__ejFixed) return;
+    el.__ejFixed = true;
+    var pid = el.getAttribute('data-ej-pid');
+    if (!pid || !apiBase()) return;
+    loadProduct(pid).then(function (d) {
+      var m = d && apiMin(d);
+      if (!m || !d.variants.some(isFixedPkg)) return;
+      var amt = el.querySelector('.ejuno-card-price__amount');
+      var txt = formatMajor(m.amount);
+      if (!amt || !txt) return;
+      amt.textContent = txt;
+      el.setAttribute('data-ej-fixed-total', m.fixed ? 'true' : 'false');
+      el.setAttribute('data-ej-display-price', String(m.amount));
+      var lbl = el.querySelector('.ejuno-card-price__label');
+      if (!lbl && m.count > 1) {
+        lbl = document.createElement('span');
+        lbl.className = 'ejuno-card-price__label';
+        lbl.textContent = 'Starting from';
+        el.insertBefore(lbl, amt);
+      }
+      /* never a per-night wording on a card */
+      el.querySelectorAll('.ejuno-card-price__per-night,[data-ej-per-night]').forEach(function (x) { x.remove(); });
+    });
+  }
+  function scan(root) {
+    (root || document).querySelectorAll('.ejuno-card-price[data-ej-pid]').forEach(fixCard);
+  }
+  function boot() {
+    scan(document);
+    try {
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          if (muts[i].addedNodes && muts[i].addedNodes.length) { scan(document); return; }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
   window.EjunoCardPrice = {
+    packageAmount: apiPkgAmount,
+    isFixedPackage: isFixedPkg,
+    minForApiProduct: apiMin,
     formatMajor: formatMajor,
     // Trello 657 v2: number only (no symbol), euro style, for PDP price rows
     formatPlain: function (v) { var s = formatMajor(v); return s ? s.slice(currencySymbol().length) : s; },

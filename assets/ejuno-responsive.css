@@ -83,7 +83,7 @@ svg {
   z-index: 10250;
   top: 0;
   right: 0;
-  width: min(360px, 100vw);
+  width: min(360px, 86vw);
   height: 100dvh;
   max-height: 100vh;
   background: var(--paper);

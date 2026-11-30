@@ -1,0 +1,67 @@
+{% comment %}
+  Trello 849: Cross-Selling module on the PDP.
+  Shows the products linked to this product in the eJuno Admin "Cross-Selling" module
+  (GET {EJUNO_API_BASE}/cross-selling/related/shopify/:shopifyProductId).
+  Cards are rendered by Shopify (collection-result-card via ejuno-cross-selling-card) so
+  image, title, tags and euro price match every other eJuno card.
+  The section stays hidden when the API returns nothing or fails.
+{% endcomment %}
+{% if product != blank %}
+  {%- liquid
+    assign xs_limit = section.settings.limit | default: 8
+  -%}
+  <section
+    class="section tight ejuno-pdp-rec ejuno-xsell ejuno-section"
+    data-ejuno-xsell
+    data-product-id="{{ product.id }}"
+    data-product-handle="{{ product.handle | escape }}"
+    data-limit="{{ xs_limit }}"
+    data-card-section="ejuno-cross-selling-card"
+    hidden
+    aria-hidden="true"
+  >
+    <div class="container">
+      <div class="ejuno-pdp-rec__head">
+        <div class="copy">
+          {% if section.settings.eyebrow != blank %}
+            <div class="eyebrow">{{ section.settings.eyebrow }}</div>
+          {% endif %}
+          <h2 class="h2">{{ section.settings.heading }}</h2>
+          {% if section.settings.text != blank %}
+            <p class="lead ejuno-pdp-rec__lead">{{ section.settings.text }}</p>
+          {% endif %}
+        </div>
+        <div class="ejuno-pdp-rec__nav" data-xsell-nav hidden>
+          <button type="button" class="ejuno-pdp-rec__nav-btn" data-xsell-prev aria-label="Previous recommended products">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="ejuno-pdp-rec__nav-btn" data-xsell-next aria-label="Next recommended products">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ejuno-pdp-rec__viewport">
+        <div class="ejuno-pdp-rec__track" data-xsell-track tabindex="0" aria-label="{{ section.settings.heading | escape }}"></div>
+      </div>
+    </div>
+  </section>
+  {{ 'ejuno-pdp-recommendations.css' | asset_url | stylesheet_tag }}
+  {{ 'ejuno-cross-selling.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'ejuno-cross-selling.js' | asset_url }}" defer></script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Cross-selling products",
+  "tag": "div",
+  "class": "ejuno-section ejuno-xsell-wrap",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Complete your celebration" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Recommended products" },
+    { "type": "textarea", "id": "text", "label": "Supporting text", "default": "Hand-picked by eJuno to go with this listing." },
+    { "type": "range", "id": "limit", "label": "Maximum products", "min": 2, "max": 12, "step": 1, "default": 8 }
+  ],
+  "presets": [{ "name": "Cross-selling products" }]
+}
+{% endschema %}

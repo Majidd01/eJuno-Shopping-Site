@@ -21,7 +21,11 @@
 
     if (!grid || !tabs) return;
 
-    var BASE_URL = root.getAttribute('data-api-base') || 'https://ejuno-dev.skylinxtech.co/api/vendors';
+    var BASE_URL =
+      root.getAttribute('data-api-base') ||
+      (window.EJUNO_API_BASE || window.EJUNO_API
+        ? String(window.EJUNO_API_BASE || window.EJUNO_API).replace(/\/$/, '') + '/vendors'
+        : 'https://ejuno-dev.skylinxtech.co/api/vendors');
     var detailBase = root.getAttribute('data-detail-url') || '/pages/vendor-detail?id=';
     var featuredVendorId =
       root.getAttribute('data-featured-vendor-id') || '69e9087bed415e607ba5961c';
@@ -117,13 +121,14 @@
       return '';
     }
 
+    // Trello 935: spellings of the 7 approved regions map onto them (Florence/Firenze -> Tuscany, Sicilia -> Sicily, ...).
     // Trello 665: regions come from the vendor's city / service-area list ("Tuscany,Rome,...").
     // Only known Italian regions/destinations are offered; spelling variants map to one label.
     var REGION_MAP = {
       abruzzo: 'Abruzzo', amalficoast: 'Amalfi Coast', aostavalley: 'Aosta Valley', apulia: 'Puglia', puglia: 'Puglia',
       basilicata: 'Basilicata', calabria: 'Calabria', campania: 'Campania', cinqueterre: 'Cinque Terre',
       'dolomites&alps': 'Dolomites & Alps', dolomites: 'Dolomites & Alps', emiliaromagna: 'Emilia Romagna',
-      firenze: 'Florence', florence: 'Florence', friuli: 'Friuli', lakecomo: 'Lake Como', lakegarda: 'Lake Garda',
+      firenze: 'Tuscany', florence: 'Tuscany', toscana: 'Tuscany', amalfi: 'Amalfi Coast', costieraamalfitana: 'Amalfi Coast', sicilia: 'Sicily', friuli: 'Friuli', lakecomo: 'Lake Como', italianlakes: 'Lake Como', como: 'Lake Como', lakegarda: 'Lake Garda',
       lakemaggiore: 'Lake Maggiore', lazio: 'Lazio', lemarche: 'Marche', marche: 'Marche', liguria: 'Liguria',
       lombardy: 'Lombardy', milano: 'Milan', milan: 'Milan', molise: 'Molise', piedmont: 'Piedmont', rimini: 'Rimini',
       rome: 'Rome', roma: 'Rome', sardinia: 'Sardinia', sardinien: 'Sardinia', sicily: 'Sicily', trentino: 'Trentino',
@@ -222,10 +227,22 @@
       var companyName = fixVendorName(displayName(vendor.companyName)) || name;
       var type = vendor.type || 'Service';
       var typeLabel = type === 'Product Vendor' ? 'Product vendor' : type;
-      // Trello 665: the large first card leads with the wider cover photo instead of a close-up portrait.
-      var image = featured
-        ? vendor.coverPhoto || vendor.profilePhoto || placeholderImage()
-        : vendor.profilePhoto || vendor.coverPhoto || placeholderImage();
+      // Prefer public API business images / featuredImage (Trello 977), then cover/profile.
+      var businessImg = '';
+      if (Array.isArray(vendor.businessImages) && vendor.businessImages.length) {
+        var firstBiz = vendor.businessImages[0];
+        businessImg =
+          typeof firstBiz === 'string'
+            ? firstBiz
+            : (firstBiz && (firstBiz.url || firstBiz.src || firstBiz.image)) || '';
+      }
+      var image =
+        vendor.featuredImage ||
+        businessImg ||
+        (featured
+          ? vendor.coverPhoto || vendor.profilePhoto
+          : vendor.profilePhoto || vendor.coverPhoto) ||
+        placeholderImage();
       var id = vendor._id;
       var subcategory = getVendorSubcategory(vendor);
 
@@ -238,6 +255,11 @@
       link.dataset.vendorName = (name + ' ' + companyName).toLowerCase();
 
       // Review p12: business name large, the person's name small.
+      // Regions on their own line (same pattern as service/venue cards).
+      var regions = getVendorRegions(vendor);
+      var regionsHtml = regions.length
+        ? '<div class="result-meta result-meta--regions">' + escapeHtml(regions.join(', ')) + '</div>'
+        : '';
       var metaParts = [];
       if (subcategory) metaParts.push(subcategory);
       if (type !== 'Product Vendor') metaParts.push(typeLabel);
@@ -248,6 +270,11 @@
 
       var tagsHtml = '';
       // Trello 675: the category is already in the meta line, so no second tag.
+      var typeMetaHtml = metaParts.length
+        ? '<div class="result-meta">' +
+          escapeHtml(metaParts.join(' · ').replace(/\bJewelry\b/g, 'Jewellery')) +
+          '</div>'
+        : '';
 
       link.innerHTML =
         '<img src="' +
@@ -262,9 +289,8 @@
         escapeHtml(companyName) +
         '</h3>' +
         personHtml +
-        '<div class="result-meta">' +
-        escapeHtml(metaParts.join(' · ').replace(/\bJewelry\b/g, 'Jewellery')) +
-        '</div>' +
+        regionsHtml +
+        typeMetaHtml +
         tagsHtml +
         '</div>';
 
@@ -277,13 +303,46 @@
       return link;
     }
 
+    function isStillLoading(state) {
+      if (!state) return true;
+      return !!(
+        !state.loaded ||
+        state.loading ||
+        (autoLoadAll && state.hasMore && !state.fullyLoaded)
+      );
+    }
+
     function setLoadingVisible(state) {
       if (!loadingEl) return;
-      loadingEl.hidden = !(state.loading && state.vendors.length === 0);
+      /* Trello 984: keep shimmer while fetching — never flash empty/"not found". */
+      var show =
+        !state.error &&
+        state.vendors.length === 0 &&
+        (isStillLoading(state) || !state.loaded);
+      loadingEl.hidden = !show;
     }
 
     function clearGrid() {
       grid.innerHTML = '';
+    }
+
+    function shimmerHtml() {
+      var cards = '';
+      for (var i = 0; i < 6; i += 1) {
+        cards +=
+          '<div class="ejuno-skeleton-result-card">' +
+          '<span class="ejuno-skeleton-block ejuno-skeleton-block--img"></span>' +
+          '<div class="ejuno-skeleton-result-card__body">' +
+          '<span class="ejuno-skeleton-line ejuno-skeleton-line--title"></span>' +
+          '<span class="ejuno-skeleton-line"></span>' +
+          '<span class="ejuno-skeleton-line ejuno-skeleton-line--short"></span>' +
+          '</div></div>';
+      }
+      return (
+        '<div class="ejuno-skeleton-card-grid ejuno-vendor-filter-shimmer" aria-hidden="true" data-vendor-filter-loading>' +
+        cards +
+        '</div>'
+      );
     }
 
     async function fetchPage(type) {
@@ -328,6 +387,9 @@
       }
 
       if (!state.loaded) {
+        /* Show shimmer immediately (!loaded) — do not set loading=true here or fetchPage bails. */
+        clearGrid();
+        setLoadingVisible(state);
         if (type === 'all') await ensureFeaturedVendor(state);
         await fetchPage(type);
         if (type === 'all') await ensureFeaturedVendor(state);
@@ -406,13 +468,16 @@
         if (b === 'Elsewhere in Italy') return -1;
         return a.localeCompare(b);
       });
+      // Trello 923: the Region filter always offers the platform's hardcoded regions (snippets/ejuno-regions),
+      // in the same order as the home page, whether or not a vendor in this tab lists them yet.
+      if (Array.isArray(window.EJUNO_REGIONS) && window.EJUNO_REGIONS.length) keys = window.EJUNO_REGIONS.slice();
       if (!keys.length) {
         regionPill.hidden = true;
         regionList.innerHTML = '';
         currentRegion = 'all';
         return;
       }
-      if (currentRegion !== 'all' && !counts[currentRegion]) currentRegion = 'all';
+      if (currentRegion !== 'all' && keys.indexOf(currentRegion) === -1) currentRegion = 'all';
       regionList.innerHTML = '';
       var allBtn = document.createElement('button');
       allBtn.type = 'button';
@@ -490,6 +555,16 @@
       });
     }
 
+    function ensureFilterLoadingEl() {
+      var el = grid.querySelector('[data-vendor-filter-loading]');
+      if (el) return el;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = shimmerHtml();
+      el = wrap.firstChild;
+      grid.appendChild(el);
+      return el;
+    }
+
     function applyFilters() {
       var cards = grid.querySelectorAll('.result-card');
       var visibleCount = 0;
@@ -506,26 +581,96 @@
         if (visible) visibleCount += 1;
       });
 
+      var state = tabState[currentTab];
+      /* Trello 984: while vendors are still loading, show shimmer — never empty/"not found". */
+      var stillLoading = isStillLoading(state);
       var noResults = grid.querySelector('[data-vendor-no-results]');
-      if (visibleCount === 0 && cards.length > 0) {
+      var filterLoading = grid.querySelector('[data-vendor-filter-loading]');
+
+      if (visibleCount === 0 && stillLoading) {
+        if (noResults) noResults.remove();
+        filterLoading = ensureFilterLoadingEl();
+        filterLoading.hidden = false;
+      } else if (visibleCount === 0 && cards.length > 0) {
+        if (filterLoading) filterLoading.remove();
         if (!noResults) {
-          noResults = document.createElement('p');
-          noResults.className = 'ejuno-vendor-marketplace__state';
+          noResults = document.createElement('div');
+          noResults.className = 'ejuno-collection-empty ejuno-empty-friendly ejuno-vendor-marketplace__empty';
           noResults.dataset.vendorNoResults = '';
+          noResults.innerHTML =
+            '<h3 data-vendor-empty-title></h3>' +
+            '<p>Try a different word, or tell us what you have in mind and we&rsquo;ll help you find it.</p>' +
+            '<div class="ejuno-empty-friendly__actions">' +
+            '<a class="btn primary" href="/pages/contact">Ask us</a>' +
+            '<button type="button" class="btn ghost" data-vendor-clear-filters>See all vendors</button>' +
+            '</div>';
           grid.appendChild(noResults);
         }
-        noResults.textContent = searchTerm
-          ? 'No vendors match “' + searchTerm + '”.'
-          : 'No vendors match this filter.';
+        var emptyTitle = noResults.querySelector('[data-vendor-empty-title]');
+        if (emptyTitle) {
+          var q = currentSearch.trim();
+          if (q) {
+            emptyTitle.textContent = 'Nothing matches \u201c' + q + '\u201d yet';
+          } else if (currentRegion !== 'all') {
+            emptyTitle.textContent = 'Nothing matches that region yet';
+          } else if (currentSubfilter !== 'all') {
+            emptyTitle.textContent = 'Nothing matches your filters yet';
+          } else {
+            emptyTitle.textContent = 'Nothing matches your search yet';
+          }
+        }
         noResults.hidden = false;
-      } else if (noResults) {
-        noResults.remove();
+      } else {
+        if (filterLoading) filterLoading.remove();
+        if (noResults) noResults.remove();
       }
 
-      if (loadWrap) loadWrap.hidden = !!searchTerm;
+      if (loadWrap) loadWrap.hidden = !!searchTerm || visibleCount === 0;
       // Trello 665: the "Showing N vendors" line follows the filtered cards.
       updateLoadMore();
     }
+
+    function clearVendorFilters() {
+      currentSubfilter = 'all';
+      currentRegion = 'all';
+      currentSearch = '';
+      if (searchInput) searchInput.value = '';
+      if (categoryPill) {
+        categoryPill.classList.remove('is-active');
+        categoryPill.open = false;
+        if (categoryLabel) categoryLabel.textContent = 'Category';
+        categoryPill.querySelectorAll('.ejuno-facet-pill__option').forEach(function (opt) {
+          opt.classList.toggle('is-selected', (opt.dataset.value || 'all') === 'all');
+        });
+      }
+      if (regionPill) {
+        regionPill.classList.remove('is-active');
+        regionPill.open = false;
+        if (regionLabel) regionLabel.textContent = 'Region';
+        regionPill.querySelectorAll('.ejuno-facet-pill__option').forEach(function (opt) {
+          opt.classList.toggle('is-selected', (opt.dataset.value || 'all') === 'all');
+        });
+      }
+      var allTab = tabs.querySelector('[data-vendor-tab="all"]');
+      if (allTab && currentTab !== 'all') {
+        tabs.querySelectorAll('[data-vendor-tab]').forEach(function (t) {
+          t.classList.remove('is-active');
+        });
+        allTab.classList.add('is-active');
+        currentTab = 'all';
+        loadTab('all', true);
+        return;
+      }
+      applyFilters();
+      updateLoadMore();
+    }
+
+    grid.addEventListener('click', function (e) {
+      var clearBtn = e.target.closest('[data-vendor-clear-filters]');
+      if (!clearBtn) return;
+      e.preventDefault();
+      clearVendorFilters();
+    });
 
     function updateLoadMore() {
       if (loadBtn) loadBtn.hidden = true;
@@ -538,7 +683,8 @@
         var ejVisible = grid.querySelectorAll('.result-card:not(.is-filtered-out)').length;
         var ejSfx = state.loading && shown ? ' · loading more…' : '';
         loadMeta.textContent = 'Showing ' + ejVisible + ' ' + (ejVisible === 1 ? 'vendor' : 'vendors') + ejSfx;
-        loadWrap.hidden = !shown;
+        /* Hide the count line when the friendly empty state is showing. */
+        loadWrap.hidden = !shown || ejVisible === 0;
         return;
       }
       var suffix = state.loading && shown ? ' · loading more…' : '';
@@ -563,18 +709,30 @@
         return;
       }
 
-      if (!state.loaded || (state.loading && !state.vendors.length)) {
+      if (!state.loaded || (state.vendors.length === 0 && isStillLoading(state))) {
         clearGrid();
+        setLoadingVisible(state);
         return;
       }
 
       clearGrid();
 
+      /* Empty list only after loading has fully finished (Trello 984). */
       if (state.vendors.length === 0) {
-        grid.innerHTML = '<p class="ejuno-vendor-marketplace__state">No vendors found.</p>';
+        if (loadingEl) loadingEl.hidden = true;
+        grid.innerHTML =
+          '<div class="ejuno-collection-empty ejuno-empty-friendly ejuno-vendor-marketplace__empty" data-vendor-no-results>' +
+          '<h3>New vendors are on their way</h3>' +
+          '<p>We&rsquo;re adding trusted professionals all the time. Tell us what you&rsquo;re looking for and we&rsquo;ll help you find it.</p>' +
+          '<div class="ejuno-empty-friendly__actions">' +
+          '<a class="btn primary" href="/pages/contact">Ask us</a>' +
+          '<a class="btn ghost" href="/pages/all-services">See all services</a>' +
+          '</div></div>';
         if (loadWrap) loadWrap.hidden = true;
         return;
       }
+
+      if (loadingEl) loadingEl.hidden = true;
 
       var featureFirst = canFeatureFirst();
       var vendorsToShow = orderedVendors(state.vendors);

@@ -1,0 +1,18 @@
+/* Trello 923: Region pill on collections. Options are links (they reload with ?loc=), styled like the other options. */
+.ejuno-region-pill__list { list-style: none; margin: 0; padding: 0; }
+a.ejuno-region-pill__option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+  color: inherit;
+}
+a.ejuno-region-pill__option:hover,
+a.ejuno-region-pill__option:focus-visible { text-decoration: none; }
+a.ejuno-region-pill__option.is-selected { font-weight: 600; color: #7a3f52; }
+a.ejuno-region-pill__option.is-selected::after { content: "\2713"; margin-left: auto; padding-left: 12px; }
+/* Trello 945: options are now staged radios (applied only on Apply / Apply all). */
+label.ejuno-region-pill__option { cursor: pointer; }
+label.ejuno-region-pill__option.is-selected > span { font-weight: 600; color: #7a3f52; }
+[data-ejuno-region-pill] [data-ejuno-region-label] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -273,16 +273,21 @@ html body .mobile-nav__foot .mobile-nav__beside-cta.is-active:not(#ej689r3):hove
     display: flex !important;
     flex-direction: column;
     position: fixed !important;
-    inset: 0 !important;
-    top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    inset: 0 0 0 auto !important;
+    width: min(360px, 86vw) !important;
+    max-width: min(360px, 86vw) !important;
     height: 100vh !important;
     height: 100dvh !important;
     max-height: none !important;
-    border-left: 0 !important;
+    border-left: 1px solid var(--line, #e6ded3) !important;
     z-index: 2147483001 !important;
     overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0) !important;
+    box-sizing: border-box !important;
   }
   body .mobile-nav:not([hidden]) .mobile-nav__links {
     flex: 1 1 auto;

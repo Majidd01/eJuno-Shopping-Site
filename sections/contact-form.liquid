@@ -32,7 +32,7 @@
         <div class="field"><label class="visually-hidden" for="ContactFirstName">First name</label><input id="ContactFirstName" type="text" name="contact[first_name]" placeholder="{{ section.settings.ph_first }}" required></div>
         <div class="field"><label class="visually-hidden" for="ContactLastName">Last name</label><input id="ContactLastName" type="text" name="contact[last_name]" placeholder="{{ section.settings.ph_last }}"></div>
         <div class="field"><label class="visually-hidden" for="ContactEmail">Email</label><input id="ContactEmail" type="email" name="contact[email]" placeholder="{{ section.settings.ph_email }}" required autocomplete="email"></div>
-        <div class="field"><label class="visually-hidden" for="ContactType">Enquiry type</label><select id="ContactType" name="contact[enquiry_type]"><option>I'm planning a wedding</option><option>I'm a vendor</option><option>General enquiry</option></select></div>
+        <div class="field"><label class="visually-hidden" for="ContactType">Enquiry type</label><select id="ContactType" name="contact[enquiry_type]" required><option value="" disabled selected>Select enquiry type</option><option>I'm planning a wedding</option><option>I'm a vendor</option><option>General enquiry</option></select></div>
         <div class="field" style="grid-column:1/-1"><label class="visually-hidden" for="ContactBody">Message</label><textarea id="ContactBody" name="contact[body]" placeholder="{{ section.settings.ph_message }}" required></textarea></div>
       </div>
       <div style="margin-top:16px"><button class="btn primary" type="submit">{{ section.settings.submit_label }}</button></div>

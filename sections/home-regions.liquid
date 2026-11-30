@@ -1,76 +1,127 @@
-{%- comment -%} Trello 713 reopen: destinations removed from under the homepage search; turn on with "Show this section". {%- endcomment -%}{%- if section.settings.show_section -%}<section id="destinations" class="section tight homepage-regions{% if section.settings.card_style == 'tiles' %} homepage-regions--tiles{% endif %}">
+{%- comment -%}
+  Trello 923: "Discover Italy" regions section is compulsory (no on/off switch) and shows the hardcoded
+  platform regions from snippets/ejuno-regions: seven on every store (incl. Rome and Venice).
+  The heading counts them ("Seven regions. Seven distinct wedding moods."). Each card opens the venues
+  collection filtered to that region (?loc=, same match as the home hero Location filter).
+  Images: a Region block whose title matches can set a photo; otherwise the theme's own asset is used.
+{%- endcomment -%}
+{%- capture ejr_names -%}{%- render 'ejuno-regions' -%}{%- endcapture -%}
+{%- liquid
+  assign ejr_regions = ejr_names | strip | split: '|'
+  assign ejr_count = ejr_regions.size
+  case ejr_count
+    when 5
+      assign ejr_word = 'Five'
+    when 6
+      assign ejr_word = 'Six'
+    when 7
+      assign ejr_word = 'Seven'
+    when 8
+      assign ejr_word = 'Eight'
+    else
+      assign ejr_word = ejr_count | append: ''
+  endcase
+  assign ejr_heading = section.settings.heading | default: '[n] regions. [n] distinct wedding moods.'
+  if ejr_heading contains 'Five regions' or ejr_heading contains 'Seven regions'
+    assign ejr_heading = '[n] regions. [n] distinct wedding moods.'
+  endif
+  assign ejr_heading = ejr_heading | replace: '[n]', ejr_word
+  assign venues_base = '/collections/venues'
+  if collections.venues != blank
+    assign venues_base = collections.venues.url
+  endif
+-%}
+<section id="destinations" class="section tight homepage-regions{% if section.settings.card_style == 'tiles' %} homepage-regions--tiles{% endif %}" data-region-count="{{ ejr_count }}">
   <div class="container">
     <div class="section-head compact">
       <div class="copy">
         <div class="eyebrow">{{ section.settings.eyebrow }}</div>
-        <h2 class="h2">{{ section.settings.heading }}</h2>
+        <h2 class="h2">{{ ejr_heading }}</h2>
         <p>{{ section.settings.text }}</p>
       </div>
       {% if section.settings.cta_label != blank %}
         {% liquid
           assign cta_href = section.settings.cta_url
-          if cta_href == blank and collections.venues != blank
-            assign cta_href = collections.venues.url
-          endif
           if cta_href == blank
-            assign cta_href = '/collections/venues'
+            assign cta_href = venues_base
           endif
         %}
         <a href="{{ cta_href }}" class="btn ghost homepage-regions__cta">{{ section.settings.cta_label }}</a>
       {% endif %}
     </div>
-    <div class="region-row">
-      {% for block in section.blocks %}
-        {% liquid
-          if block.settings.image != blank
-            assign img = block.settings.image | image_url: width: 900
-            assign alt = block.settings.image.alt | default: block.settings.title
-            assign w = block.settings.image.width
-            assign h = block.settings.image.height
-          else
-            assign img = block.settings.fallback_asset | append: '' | prepend: '' 
-            assign img = block.settings.fallback_asset | asset_url
-            assign alt = block.settings.title
-            assign w = 800
-            assign h = 1000
+    <div class="region-row region-row--{{ ejr_count }}">
+      {%- for r in ejr_regions -%}
+        {%- liquid
+          assign r_name = r | strip
+          case r_name
+            when 'Lake Como'
+              assign r_sub = 'Lakeside villas · timeless elegance'
+              assign r_asset = 'HOME-IMG-002.webp'
+              assign r_w = 1448
+              assign r_h = 1086
+            when 'Tuscany'
+              assign r_sub = 'Vineyards · estates · countryside'
+              assign r_asset = 'HOME-IMG-003.webp'
+            when 'Amalfi Coast'
+              assign r_sub = 'Cliffside romance · sea views'
+              assign r_asset = 'HOME-IMG-004.webp'
+            when 'Puglia'
+              assign r_sub = 'Masserias · whitewashed charm'
+              assign r_asset = 'HOME-IMG-005.webp'
+            when 'Sicily'
+              assign r_sub = 'Heritage · warmth · Mediterranean light'
+              assign r_asset = 'HOME-IMG-006.webp'
+            when 'Rome'
+              assign r_sub = 'Eternal city · palazzi · grand terraces'
+              assign r_asset = 'HOME-IMG-ROME.webp'
+            when 'Venice'
+              assign r_sub = 'Canals · palazzi · lagoon romance'
+              assign r_asset = 'HOME-IMG-VENICE.webp'
+            else
+              assign r_sub = ''
+              assign r_asset = 'HOME-IMG-002.webp'
+          endcase
+          if r_name != 'Lake Como'
+            assign r_w = 1122
+            assign r_h = 1402
           endif
-        %}
-        {% liquid
-          assign venues_base = '/collections/venues'
-          if collections.venues != blank
-            assign venues_base = collections.venues.url
-          endif
-          assign region_location = block.settings.location_filter | strip
-          if region_location == blank
-            case block.settings.title
-              when 'Lake Como'
-                assign region_location = 'Italian Lakes'
-              else
-                assign region_location = block.settings.title
-            endcase
-          endif
-          assign region_loc_param = region_location | url_param_escape
-          assign region_href = venues_base | append: '?filter.p.m.custom.location=' | append: region_loc_param
-          if block.settings.url != blank and block.settings.url contains 'filter.p.m.custom.location'
-            assign region_href = block.settings.url
-          endif
-        %}
-        <a class="region-card" href="{{ region_href }}" {{ block.shopify_attributes }}>
-          <img src="{{ img }}" alt="{{ alt | escape }}" width="{{ w }}" height="{{ h }}" loading="lazy">
+          assign r_img = r_asset | asset_url
+          assign r_alt = r_name
+          assign r_best = ''
+          assign r_attrs = ''
+          for block in section.blocks
+            assign b_title = block.settings.title | strip
+            if b_title == r_name
+              if block.settings.subtitle != blank
+                assign r_sub = block.settings.subtitle
+              endif
+              if block.settings.image != blank
+                assign r_img = block.settings.image | image_url: width: 900
+                assign r_alt = block.settings.image.alt | default: r_name
+                assign r_w = block.settings.image.width
+                assign r_h = block.settings.image.height
+              endif
+              assign r_best = block.settings.best_for
+              assign r_attrs = block.shopify_attributes
+              break
+            endif
+          endfor
+          assign r_href = r_name | url_param_escape | prepend: '?loc=' | prepend: venues_base
+        -%}
+        <a class="region-card" href="{{ r_href }}" data-region="{{ r_name | escape }}" {{ r_attrs }}>
+          <img src="{{ r_img }}" alt="{{ r_alt | escape }}" width="{{ r_w }}" height="{{ r_h }}" loading="lazy">
           <div class="region-copy">
-            <h3>{{ block.settings.title }}</h3>
-            <span>{{ block.settings.subtitle }}</span>
-            {%- if block.settings.best_for != blank -%}
-              <span class="region-copy__best">Best for: {{ block.settings.best_for }}</span>
+            <h3>{{ r_name }}</h3>
+            <span>{{ r_sub }}</span>
+            {%- if r_best != blank -%}
+              <span class="region-copy__best">Best for: {{ r_best }}</span>
             {%- endif -%}
           </div>
         </a>
-      {% endfor %}
+      {%- endfor -%}
     </div>
   </div>
 </section>
-
-{%- endif -%}
 {% stylesheet %}
 /* Review p17: destinations as big photo tiles with the region name on the photo. */
 .homepage-regions--tiles .region-card {
@@ -132,6 +183,20 @@
 @media (prefers-reduced-motion: reduce) {
   .homepage-regions--tiles .region-card img { transition: none; transform: none !important; }
 }
+/* Trello 923 (t721u): seven regions as 4 + 3 on desktop and tablet; every card keeps the same width
+   and the row of 3 starts on the left under Lake Como (t723u). Phones: two per row (an odd last card spans the row). */
+.region-row--7 { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 16px; }
+.region-row--7 > .region-card { flex: 0 0 calc((100% - 48px) / 4); max-width: calc((100% - 48px) / 4); }
+.region-row--7 .region-card img { height: 230px; }
+@media (max-width: 760px) {
+  .homepage-regions:not(.homepage-regions--tiles) .region-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .homepage-regions:not(.homepage-regions--tiles) .region-row > .region-card { max-width: none; }
+  .homepage-regions:not(.homepage-regions--tiles) .region-row > .region-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .homepage-regions:not(.homepage-regions--tiles) .region-row > .region-card:last-child:nth-child(odd) img { height: 220px; }
+  .region-row--7 .region-card img { height: 200px; }
+  .region-row--7 .region-copy { padding: 14px; }
+  .region-row--7 .region-copy h3 { font-size: 22px; }
+}
 {% endstylesheet %}
 
 {% schema %}
@@ -140,7 +205,6 @@
   "tag": "div",
   "class": "ejuno-section",
   "settings": [
-    { "type": "checkbox", "id": "show_section", "label": "Show this section", "info": "Trello 713: off so no destinations show under the homepage search.", "default": false },
     {
       "type": "text",
       "id": "eyebrow",
@@ -151,7 +215,8 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Five regions. Five distinct wedding moods."
+      "default": "[n] regions. [n] distinct wedding moods.",
+      "info": "Trello 923: [n] is replaced with the number of regions (Seven)."
     },
     {
       "type": "textarea",
@@ -178,7 +243,8 @@
         { "value": "tiles", "label": "Photo tiles (name on the photo)" },
         { "value": "cards", "label": "Cards (text under the photo)" }
       ],
-      "default": "tiles"
+      "default": "cards",
+      "info": "Trello 923: cards match the prototype."
     }
   ],
   "blocks": [
@@ -201,7 +267,8 @@
           "type": "text",
           "id": "title",
           "label": "Title",
-          "default": "Lake Como"
+          "default": "Lake Como",
+          "info": "Trello 923: the regions themselves are fixed. A block whose title matches a region can set its photo, subtitle and Best for."
         },
         {
           "type": "text",
@@ -219,13 +286,13 @@
           "type": "text",
           "id": "location_filter",
           "label": "Venues location filter value",
-          "info": "Must match the Location facet on /collections/venues (e.g. Puglia, Italian Lakes). Defaults from title; Lake Como uses Italian Lakes."
+          "info": "Trello 923: not used any more; each card opens the venues filtered to its region (?loc=)."
         },
         {
           "type": "url",
           "id": "url",
           "label": "Custom link (optional override)",
-          "info": "Leave blank to auto-link with location filter. Only used if it already contains filter.p.m.custom.location."
+          "info": "Trello 923: not used any more; each card opens the venues filtered to its region (?loc=)."
         }
       ]
     }

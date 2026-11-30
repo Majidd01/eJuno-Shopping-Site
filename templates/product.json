@@ -64,7 +64,7 @@
         "fact6"
       ],
       "settings": {
-        "eyebrow": "Lake Como · Historic Villa",
+        "eyebrow": "Lake Como \u00b7 Historic Villa",
         "button_label": "Request Availability",
         "heading": "A lakefront setting with genuine presence",
         "text": "Venue detail is where imagery should become immersive and information should become practical. The page gives the venue room to breathe, then brings the important facts and actions into view without drowning the user in decoration.",
@@ -85,10 +85,20 @@
         "limit": 8,
         "fallback_collection": "venues"
       }
+    },
+    "cross_selling": {
+      "type": "ejuno-cross-selling",
+      "settings": {
+        "eyebrow": "Complete your celebration",
+        "heading": "Recommended products",
+        "text": "Hand-picked by eJuno to go with this listing.",
+        "limit": 8
+      }
     }
   },
   "order": [
     "main",
-    "recommendations"
+    "recommendations",
+    "cross_selling"
   ]
 }

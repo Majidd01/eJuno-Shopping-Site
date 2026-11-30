@@ -6,6 +6,10 @@
   if collection != blank and section.settings.use_collection_context
     if hero_heading == blank
       assign hero_heading = collection.title
+      # Trello 927: the home hero Search lands on the all-products collection; it lists venues and services.
+      if collection.handle == 'all'
+        assign hero_heading = 'Venues & Services'
+      endif
       # Trello 744: titles saved all lower case (e.g. "entertainment") or all caps show in title case.
       assign ht_lo = hero_heading | downcase
       assign ht_up = hero_heading | upcase
@@ -26,7 +30,8 @@
       if collection.handle contains 'venue'
         assign hero_eyebrow = 'Wedding venues'
       elsif collection.handle == 'accommodation' or collection.handle == 'villa'
-        assign hero_eyebrow = 'Accommodation'
+        # Must differ from the H1 ("Accommodation") or the template skips the kicker.
+        assign hero_eyebrow = 'Places to stay'
       else
         assign hero_eyebrow = 'Wedding services'
       endif
@@ -63,6 +68,11 @@
   # Trello 717: Transport banner until a collection photo is uploaded.
   if cat_asset == blank and collection != blank and collection.handle == 'transport' and hero_image == blank
     assign cat_asset = 'ejuno-photo-07.jpg'
+  endif
+  # Trello 825: Gastronomy collection image (ejuno-photo-03, 1200px) is too soft for the hero.
+  # Use a sharp dining theme asset already on the theme; do not change collection merchandising.
+  if cat_asset == blank and collection != blank and collection.handle == 'gastronomy-bar'
+    assign cat_asset = 'ejuno-photo-20.jpg'
   endif
   if cat_asset != blank
     assign hero_image = blank
@@ -181,6 +191,20 @@
     <h1 class="h1" style="font-size:64px">{{ hero_heading }}</h1>
   </div>
 </section>
+
+{%- comment -%} Trello 816: phone landscape (short viewport) layout. {%- endcomment -%}
+<style>
+@media (orientation: landscape) and (max-height: 500px) {
+  .market-hero { height: clamp(250px, calc(100svh - 150px), 360px); }
+  .market-hero img { height: 100%; width: 100%; object-fit: cover; object-position: 50% 40%; }
+  .market-hero-copy { bottom: 54px; }
+  .market-hero-copy .eyebrow { margin-bottom: 4px; }
+  .market-hero-copy .h1 { font-size: clamp(32px, 5vw, 44px) !important; line-height: 1.1; margin: 0; }
+}
+@media (orientation: landscape) and (min-height: 501px) and (max-width: 1100px) {
+  .market-hero-copy { bottom: 54px; }
+}
+</style>
 
 {% schema %}
 {

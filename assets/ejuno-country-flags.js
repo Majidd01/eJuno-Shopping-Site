@@ -289,7 +289,9 @@
       '.ejuno-cc-flag__opt.is-active .ejuno-cc-flag__opt-name{color:#7a3d52}' +
       '.ejuno-cc-flag__opt.is-hidden{display:none!important}' +
       '.ejuno-cc-flag__empty{display:none;padding:10px 8px;color:#6d645d;font-size:13px}' +
-      '.ejuno-cc-flag__empty.is-visible{display:block}';
+      '.ejuno-cc-flag__empty.is-visible{display:block}' +
+      '.ejuno-cc-flag__ph{color:#8a817a}' +
+      '.ejuno-cc-flag.is-invalid .ejuno-cc-flag__btn{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.12)}';
     document.head.appendChild(style);
   }
 
@@ -355,6 +357,7 @@
 
     Array.prototype.forEach.call(select.options, function (opt) {
       var code = String(opt.value || '').trim();
+      if (!code) return; // Trello 926: the empty "Code" placeholder is not a country.
       // Trello 675: options carry their own country, so shared codes (+1: US, Canada, ...) show the right flag and name.
       var iso = opt.getAttribute('data-iso') || resolveIso(code);
       var name = opt.getAttribute('data-name') || countryName(iso);
@@ -394,7 +397,7 @@
           el.classList.toggle('is-active', el.dataset.value === code);
         });
         renderButton(iso, code);
-        root.classList.remove('is-open');
+        root.classList.remove('is-open', 'is-invalid');
         btn.setAttribute('aria-expanded', 'false');
         search.value = '';
         applySearchFilter();
@@ -406,8 +409,14 @@
 
     if (!btn.childNodes.length) {
       var current = select.options[select.selectedIndex] || select.options[0];
-      if (current) {
+      if (current && current.value) {
         renderButton(resolveIso(current.value), current.value);
+      } else {
+        // Trello 926: nothing preselected, show a placeholder until the vendor picks a code.
+        var ph = document.createElement('span');
+        ph.className = 'ejuno-cc-flag__ph';
+        ph.textContent = 'Code';
+        btn.appendChild(ph);
       }
     }
 

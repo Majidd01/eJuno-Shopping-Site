@@ -51,7 +51,7 @@
                     <div class="ejuno-cart-page__copy">
                       <a class="ejuno-cart-page__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
                       {% unless item.variant.title == blank or item.variant.title == 'Default Title' %}
-                        <p class="ejuno-cart-page__variant">{{ item.variant.title | escape }}</p>
+                        <p class="ejuno-cart-page__variant">{% render 'ejuno-cap-first', name: item.variant.title %}</p>
                       {% endunless %}
                       {% if item.selling_plan_allocation %}
                         <p class="ejuno-cart-page__variant">{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>

@@ -64,11 +64,7 @@
         assign ej794_art_alt = 'Bride and groom on a terrace above an Italian lake town'
       endif
     -%}
-    {% if ej794_art != blank %}
-      <figure class="ejuno-article__hero">
-        <img src="{{ ej794_art | asset_url }}" alt="{{ ej794_art_alt | escape }}" width="2000" height="1121" sizes="(min-width: 900px) 1080px, 100vw" loading="eager" itemprop="image">
-      </figure>
-    {% elsif article.image %}
+    {% if article.image %}
       <figure class="ejuno-article__hero">
         <img
           src="{{ article.image | image_url: width: 1600 }}"
@@ -85,6 +81,10 @@
           loading="eager"
           itemprop="image"
         >
+      </figure>
+    {% elsif ej794_art != blank %}
+      <figure class="ejuno-article__hero">
+        <img src="{{ ej794_art | asset_url }}" alt="{{ ej794_art_alt | escape }}" width="2000" height="1121" sizes="(min-width: 900px) 1080px, 100vw" loading="eager" itemprop="image">
       </figure>
     {% endif %}
 
@@ -158,8 +158,9 @@
         <div class="ejuno-article-modal__field">
           <label for="ejuno-whatsapp">WhatsApp number</label>
           <div class="ejuno-phone-row">
-            <select id="ejuno-whatsapp-code" name="whatsapp_code" aria-label="Country code" autocomplete="tel-country-code">
-              <option value="+39" data-iso="it" data-name="Italy" selected>Italy (+39)</option>
+            <select id="ejuno-whatsapp-code" name="whatsapp_code" aria-label="Country code" autocomplete="tel-country-code" required>
+              <option value="" disabled selected>Code</option>
+              <option value="+39" data-iso="it" data-name="Italy">Italy (+39)</option>
               <option value="+93" data-iso="af" data-name="Afghanistan">Afghanistan (+93)</option>
               <option value="+355" data-iso="al" data-name="Albania">Albania (+355)</option>
               <option value="+213" data-iso="dz" data-name="Algeria">Algeria (+213)</option>

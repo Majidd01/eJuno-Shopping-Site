@@ -2,6 +2,8 @@
   Shared card price label for Shopify products.
   Renders nothing when price is missing or not greater than zero.
   Usage: {% render 'ejuno-card-price', product: product %}
+  Trello 875 (t677u, 2026-11-18): data-ej-pid lets assets/ejuno-card-price.js swap in the fixed-stay package TOTAL
+  (eJuno API totalPackagePrice, else price x minimumStayDays) for fixed-day packages. Flexible packages keep their price.
 {% endcomment %}
 {% if product %}
   {% liquid
@@ -31,7 +33,7 @@
   %}
 
   {% if price_cents != blank and price_cents > 0 %}
-    <div class="ejuno-card-price">
+    <div class="ejuno-card-price" data-ej-pid="{{ product.id }}">
       {% if use_starting_from %}
         <span class="ejuno-card-price__label">Starting from</span>
         <span class="ejuno-card-price__amount">{% render 'ejuno-money-listing', cents: price_cents %}</span>

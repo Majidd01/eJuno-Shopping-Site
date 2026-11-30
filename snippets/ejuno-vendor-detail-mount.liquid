@@ -1,8 +1,16 @@
 {% comment %}
-  Vendor detail — reads ?id= from URL, loads vendor + products from eJuno API (live parity).
+  Vendor detail — reads ?id= from URL, loads vendor + products from eJuno API.
 {% endcomment %}
 {% liquid
-  assign vd_api = api_base | default: 'https://ejuno-dev.skylinxtech.co/api'
+  assign vd_api = api_base | default: section.settings.api_base
+  if vd_api == blank
+    assign vd_api = 'https://ejuno-dev.skylinxtech.co/api'
+    if shop.permanent_domain == 'ejuno.myshopify.com'
+      assign vd_api = 'https://ejuno.skylinxtech.co/api'
+    endif
+  endif
+  assign vd_products_heading = products_heading | default: section.settings.products_heading | default: 'Services & listings'
+  assign vd_reviews_heading = reviews_heading | default: section.settings.reviews_heading | default: 'Ratings & reviews'
 %}
 {{ 'ejuno-vendor-detail.css' | asset_url | stylesheet_tag }}
 
@@ -13,33 +21,54 @@
 >
   {% render 'ejuno-skeleton-vendor-detail' %}
 
-  <div class="container ejuno-vendor-detail__missing" data-vendor-missing hidden>
-    <p class="ejuno-vendor-detail__empty">
+  <div class="ejuno-vd__missing container" data-vendor-missing hidden>
+    <p class="ejuno-vd__empty">
       Missing vendor id. Choose a vendor from the
       <a href="/pages/vendor-marketplace">marketplace</a>.
     </p>
   </div>
 
-  <div class="ejuno-vendor-detail__content" data-vendor-content hidden>
-    <div class="container ejuno-vendor-detail__back">
-      <a href="/pages/vendor-marketplace" class="ejuno-vendor-detail__back-link">← Back to vendors</a>
+  <div class="ejuno-vd__content" data-vendor-content hidden>
+    <div class="container ejuno-vd__back">
+      <a href="/pages/vendor-marketplace" class="ejuno-vd__back-link">← Back to vendors</a>
     </div>
 
-    <div class="ejuno-vendor-detail__gallery-wrap container">
-      <div class="ejuno-vendor-detail__gallery" data-vendor-gallery></div>
+    <div class="ejuno-vd__hero" data-vendor-hero hidden></div>
+
+    <div class="ejuno-vd__gallery-wrap" data-vendor-gallery-wrap hidden>
+      <div class="ejuno-vd__gallery" data-vendor-gallery></div>
     </div>
 
-    <div class="container ejuno-vendor-detail__layout">
-      <aside class="ejuno-vendor-detail__profile" data-vendor-profile></aside>
-      <div class="ejuno-vendor-detail__main">
-        <h2 class="ejuno-vendor-detail__section-title">{{ products_heading | default: 'Services & listings' }}</h2>
-        <div class="ejuno-vendor-detail__products" data-vendor-products></div>
+    <div class="container ejuno-vd__shell">
+      <header class="ejuno-vd__identity" data-vendor-identity></header>
 
-        <div class="ejuno-vendor-detail__reviews">
-          <h2 class="ejuno-vendor-detail__section-title" data-vendor-reviews-heading>
-            {{ reviews_heading | default: 'Ratings & reviews' }}
-          </h2>
-          <div data-vendor-reviews></div>
+      <div class="ejuno-vd__layout">
+        <aside class="ejuno-vd__aside" data-vendor-aside></aside>
+
+        <div class="ejuno-vd__main">
+          <section class="ejuno-vd__block" data-vendor-about-block hidden>
+            <h2 class="ejuno-vd__h2">About</h2>
+            <div class="ejuno-vd__about" data-vendor-about></div>
+          </section>
+
+          <section class="ejuno-vd__block" data-vendor-listings-block>
+            <div class="ejuno-vd__section-head">
+              <h2 class="ejuno-vd__h2">{{ vd_products_heading }}</h2>
+            </div>
+            <div class="ejuno-vd__products" data-vendor-products></div>
+          </section>
+
+          <section class="ejuno-vd__block" data-vendor-reviews-block hidden>
+            <div class="ejuno-vd__section-head">
+              <h2 class="ejuno-vd__h2" data-vendor-reviews-heading>{{ vd_reviews_heading }}</h2>
+            </div>
+            <div data-vendor-reviews></div>
+          </section>
+
+          <section class="ejuno-vd__block" data-vendor-faqs-block hidden>
+            <h2 class="ejuno-vd__h2">FAQs</h2>
+            <div class="ejuno-vd__faqs" data-vendor-faqs></div>
+          </section>
         </div>
       </div>
     </div>

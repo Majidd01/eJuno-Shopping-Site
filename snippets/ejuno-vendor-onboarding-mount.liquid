@@ -42,8 +42,9 @@
         <div class="form-group phone-group">
           <div style="flex: 0 0 95px;">
             <label for="country-code">Code</label>
-            <select id="country-code">
-              <option value="+39" data-iso="it" data-name="Italy" selected>Italy (+39)</option>
+            <select id="country-code" required>
+              <option value="" disabled selected>Code</option>
+              <option value="+39" data-iso="it" data-name="Italy">Italy (+39)</option>
               <option value="+93" data-iso="af" data-name="Afghanistan">Afghanistan (+93)</option>
               <option value="+355" data-iso="al" data-name="Albania">Albania (+355)</option>
               <option value="+213" data-iso="dz" data-name="Algeria">Algeria (+213)</option>

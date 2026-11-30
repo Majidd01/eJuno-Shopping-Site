@@ -2,7 +2,7 @@
   # Trello 656: falls back to the renamed Inspiration blog if the picked handle no longer exists.
   assign jblog = blogs[section.settings.blog_handle]
   if jblog.handle == blank or jblog.articles_count == 0
-    assign j_handles = 'inspiration,destinations' | split: ','
+    assign j_handles = 'inspiration,destinations-1,destinations,expert-voices-1,the-trend-edit-1,the-trend-edit,the-trend-edits,planning-tips-1,the-look-1,style-me-pretty,celebration,real-celeberation' | split: ','
     for h in j_handles
       if blogs[h].articles_count > 0 and jblog.articles_count == 0
         assign jblog = blogs[h]
@@ -63,9 +63,9 @@
             assign w = 1200
             assign h = 800
           endif
-          assign j_line = article.excerpt | strip_html | strip
+          assign j_line = article.excerpt | strip_html | replace: '&nbsp;', ' ' | replace: ' ', ' ' | strip_newlines | strip | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' '
           if j_line == blank
-            assign j_line = article.content | strip_html | strip
+            assign j_line = article.content | strip_html | replace: '&nbsp;', ' ' | replace: ' ', ' ' | strip_newlines | strip | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' '
           endif
         -%}
         <a href="{{ article.url }}" class="journal-card">
@@ -104,7 +104,7 @@
             assign j_art = articles[j_key]
             if j_art == blank
               assign j_ah = j_key | split: '/' | last
-              assign j_try = jblog.handle | append: ',inspiration,destinations,news' | split: ','
+              assign j_try = jblog.handle | append: ',inspiration,destinations-1,destinations,expert-voices-1,the-trend-edit-1,the-trend-edit,the-trend-edits,planning-tips-1,the-look-1,style-me-pretty,celebration,real-celeberation,news' | split: ','
               for jb in j_try
                 if jb != blank
                   assign j_k2 = jb | append: '/' | append: j_ah
@@ -131,9 +131,9 @@
         <a href="{%- render 'ejuno-blog-href', url: j_href -%}" class="journal-card" {{ block.shopify_attributes }}>
           <img src="{{ img }}" alt="{{ alt | escape }}" width="{{ w }}" height="{{ h }}" loading="lazy">
           <div class="body">
-            <div class="eyebrow">{{ block.settings.eyebrow }}</div>
-            <h3>{{ block.settings.title }}</h3>
-            <p>{{ block.settings.text }}</p>
+            <div class="eyebrow">{% if j_art != blank and j_art.tags.size > 0 %}{{ j_art.tags.first }}{% else %}{{ block.settings.eyebrow }}{% endif %}</div>
+            <h3>{% if j_art != blank %}{{ j_art.title }}{% else %}{{ block.settings.title }}{% endif %}</h3>
+            <p>{% if j_art != blank %}{{ j_art.excerpt_or_content | strip_html | remove_first: 'Introduction:' | replace: '&nbsp;', ' ' | replace: ' ', ' ' | strip_newlines | strip | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | truncatewords: 18 }}{% else %}{{ block.settings.text | strip_html | replace: '&nbsp;', ' ' | replace: ' ', ' ' | strip_newlines | strip | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' }}{% endif %}</p>
           </div>
         </a>
       {% endfor %}

@@ -1,0 +1,4 @@
+/* Trello 849: Cross-Selling PDP row. Reuses .ejuno-pdp-rec slider styles. */
+.ejuno-xsell[hidden] { display: none !important; }
+.ejuno-xsell { background: #fff; }
+.ejuno-xsell .ejuno-pdp-rec__track .result-card { text-decoration: none; color: inherit; }

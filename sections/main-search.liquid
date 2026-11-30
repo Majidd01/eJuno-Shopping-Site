@@ -61,6 +61,15 @@
         <label class="ejuno-search-form__field">Max price (€)
           <input type="text" inputmode="decimal" autocomplete="off" name="filter.v.price.lte" value="{{ ej_pmax | escape }}" data-ej-search-max placeholder="Any">
         </label>
+        {%- comment -%} Trello 923: Region filter with the platform's hardcoded regions (snippets/ejuno-regions). {%- endcomment -%}
+        {%- capture ej_region_names -%}{%- render 'ejuno-regions' -%}{%- endcapture -%}
+        {%- assign ej_regions = ej_region_names | strip | split: '|' -%}
+        <label class="ejuno-search-form__field">Region
+          <select name="loc" data-ej-search-region>
+            <option value="">All regions</option>
+            {%- for r in ej_regions -%}<option value="{{ r | strip | escape }}">{{ r | strip }}</option>{%- endfor -%}
+          </select>
+        </label>
         <label class="ejuno-search-form__field">Sort by
           <select name="sort_by" data-ej-search-sort>
             <option value="relevance"{% if ej_sort == 'relevance' %} selected{% endif %}>Most relevant</option>
@@ -176,6 +185,7 @@
     var gte = params.has('filter.v.price.gte') ? Number(params.get('filter.v.price.gte')) : NaN;
     var lte = params.has('filter.v.price.lte') ? Number(params.get('filter.v.price.lte')) : NaN;
     var sort = params.get('sort_by') || 'relevance';
+    var ejLoc = norm(params.get('loc') || ''); if (ejLoc === 'italian lakes') ejLoc = 'lake como';
     var shown = per;
     var keyOf = function (c) { return String(c.getAttribute('href') || '').split('?')[0]; };
     var reveal = function () { grid.classList.remove('ej-pending'); };
@@ -216,6 +226,12 @@
         var hay = ' ' + norm((c.getAttribute('data-search-keys') || '') + ' ' + handle + ' ' + (c.getAttribute('data-locations') || '').replace(/\|/g, ' ')).replace(/[^a-z0-9]+/g, ' ') + ' ';
         /* every word must start a word in the name, handle, type, vendor, tags or location ("deposit" finds "deposite") */
         if (!tokens.every(function (t) { return hay.indexOf(' ' + t) !== -1; })) return false;
+        /* Trello 923 (t722u): Region filter (?loc=) keeps only cards whose location IS that region (exact, with aliases) */
+        if (ejLoc) {
+          var ejWant = ({ 'lake como': ['lake como', 'como', 'italian lakes'], 'tuscany': ['tuscany', 'toscana', 'florence', 'firenze'], 'amalfi coast': ['amalfi coast', 'amalfi', 'costiera amalfitana'], 'puglia': ['puglia', 'apulia'], 'sicily': ['sicily', 'sicilia'], 'rome': ['rome', 'roma'], 'venice': ['venice', 'venezia'] })[ejLoc] || [ejLoc];
+          var ejLocs = (c.getAttribute('data-locations') || '').split('|').map(norm).filter(Boolean);
+          if (!ejLocs.some(function (l) { return ejWant.indexOf(l) !== -1; })) return false;
+        }
         /* Trello 793 #6: the price filter uses the same "from" price the card shows */
         var cents = parseInt(c.getAttribute('data-price-cents'), 10);
         if (isFinite(gte) || isFinite(lte)) {
@@ -376,3 +392,4 @@
   ]
 }
 {% endschema %}
+<script src="{{ 'ejuno-service-card-regions.js' | asset_url }}" defer></script>

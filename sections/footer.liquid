@@ -86,9 +86,7 @@
         <span class="footer-legal__dot" aria-hidden="true">•</span>
         {{ section.settings.copyright_text | default: 'All Rights Reserved' }}
       </p>
-      <a class="footer-legal__brand" href="{{ routes.root_url }}" aria-label="eJuno home">
-        <picture class="footer-legal__brand-img"><source srcset="{{ 'ejuno-logo-footer.svg' | asset_url }}" type="image/svg+xml"><img src="{{ 'ejuno-logo-footer.png' | asset_url }}" alt="" width="944" height="416" decoding="async"></picture>
-      </a>
+      {%- comment -%} Trello 835: second logo removed; the top footer logo is enough. {%- endcomment -%}
       <span class="footer-legal__links">
         <a class="footer-legal__terms" href="{{ section.settings.privacy_url | default: '/pages/privacy-policy?view=privacy-policy' }}">Privacy Policy</a>
         <span class="footer-legal__dot" aria-hidden="true">•</span>

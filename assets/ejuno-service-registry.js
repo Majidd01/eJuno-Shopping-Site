@@ -26,6 +26,7 @@
       '#ejuno-service-registry-confirm .ejuno-sr-note, #ejuno-delivery-address-modal .ejuno-sr-note{margin:0;font-size:13px;line-height:1.5;color:var(--muted,#6d645d);}',
       '#ejuno-service-registry-confirm .ejuno-sr-actions, #ejuno-delivery-address-modal .ejuno-sr-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:18px 22px 22px;border-top:1px solid var(--line,#ded5ca);background:var(--paper,#fffdf9);}',
       '#ejuno-service-registry-confirm .ejuno-sr-actions .btn, #ejuno-delivery-address-modal .ejuno-sr-actions .btn{min-height:44px;padding:0 20px;}',
+      '#ejuno-delivery-address-modal .ejuno-sr-actions .btn{font-size:14px;font-weight:600;line-height:1.2;letter-spacing:normal;text-transform:none;white-space:nowrap;}',
       '.ejuno-addr-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}',
       '.ejuno-addr-field label{font-size:13px;font-weight:600;color:var(--ink,#201c19);margin:0;}',
       '.ejuno-addr-field label span{color:#b03a3a;}',
@@ -34,6 +35,8 @@
       '.ejuno-addr-select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%228%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20fill%3D%22%236d645d%22%20d%3D%22M1.41%200L6%204.58%2010.59%200%2012%201.41l-6%206-6-6z%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer;}',
       '.ejuno-addr-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}',
       '@media(max-width:480px){.ejuno-addr-grid-2{grid-template-columns:1fr;gap:0;}}',
+      '@media(max-width:767px){#ejuno-delivery-address-modal .ejuno-sr-actions{flex-wrap:nowrap;justify-content:stretch;align-items:stretch;gap:10px;padding:16px 22px 20px;}#ejuno-delivery-address-modal .ejuno-sr-actions .btn{flex:1 1 0;width:auto;min-width:0;max-width:none;margin:0;padding:0 6px;white-space:nowrap;text-align:center;font-size:12.5px;line-height:1.2;}#ejuno-delivery-address-modal .ejuno-sr-actions [data-addr-cancel]{order:1;}#ejuno-delivery-address-modal .ejuno-sr-actions #ejuno-addr-submit-btn{order:2;}}',
+      '@media(max-width:379px){#ejuno-delivery-address-modal .ejuno-sr-actions .btn{font-size:12px;}}',
       '.ejuno-addr-error{display:none;background:#fdf2f2;border:1px solid #f8b4b4;color:#b03a3a;padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.4;margin:0 0 14px;}',
       '.ejuno-addr-check{display:flex;align-items:center;gap:8px;margin-top:4px;margin-bottom:8px;font-size:13px;color:var(--ink,#201c19);cursor:pointer;}',
       '.ejuno-addr-check input{width:16px;height:16px;accent-color:var(--olive,#536046);margin:0;cursor:pointer;}',
@@ -390,7 +393,7 @@
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
 
-      var defaultCountry = prefill.country || 'United Kingdom';
+      var defaultCountry = prefill.country || ''; // Trello 926: no preselected country
       var countryOptionsHtml = [
         '<option value="">Select country</option>',
         COMMON_COUNTRIES.map(function (c) {

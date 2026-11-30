@@ -41,7 +41,12 @@
         {% endif %}
         <div class="pdp-facts">
           {% if product.tags.size > 0 %}
-            {% for tag in product.tags limit: 6 %}
+            {%- comment -%} Trello 920: skip High / Low Season tags before the 6 limit. {%- endcomment -%}
+            {%- assign ej_fact_n = 0 -%}
+            {% for tag in product.tags %}
+              {%- assign ej_sl = tag | downcase | replace: '_', ' ' | replace: '-', ' ' | strip -%}{%- if ej_sl == 'high season' or ej_sl == 'low season' -%}{%- continue -%}{%- endif -%}
+              {%- if ej_fact_n >= 6 -%}{%- break -%}{%- endif -%}
+              {%- assign ej_fact_n = ej_fact_n | plus: 1 -%}
               <div class="fact"><small>Detail</small><strong>{{ tag }}</strong></div>
             {% endfor %}
           {% else %}

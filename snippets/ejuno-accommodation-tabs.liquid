@@ -1,22 +1,16 @@
 {%- comment -%}
-  Trello 657: Accommodation property-type tabs. Shown on the Accommodation and Villas collections.
-  Villa links to the Villas collection (Villa + Honeymoon Villas merged). Other types use Shopify tag URLs
-  (/collections/accommodation/<tag>) so paging, sorting and filters stay server-side.
-  A type tab only shows when at least one accommodation listing carries that tag.
+  Trello 657/762: Accommodation property-type tabs. Shown on the Accommodation and Villas collections.
+  Each type uses a Shopify tag URL (/collections/accommodation/<tag>) so paging, sorting and filters stay server-side.
+  Official categories always show so the row does not disappear when listings
+  are still being tagged. "Other" removed per QA 2026-11-11.
+
+  Categories: Villa, Hotel, Resort, Estate
 {%- endcomment -%}
 {%- liquid
   assign at_accom = collections[accom_handle]
   assign at_accom_url = '/collections/' | append: accom_handle
   assign at_villa_url = '/collections/' | append: villa_handle
-  # Trello 762: vendor accommodation categories - Villa, Hotel, Resort, Estate, Other. Types other than Villa show only when a listing carries the tag.
-  assign at_defs = 'Villa:@villa,Hotel:hotel,Resort:resort,Estate:estate,Other:other' | split: ','
-  assign at_tags = '|'
-  if at_accom != blank
-    for t in at_accom.all_tags
-      assign th = t | handleize
-      assign at_tags = at_tags | append: th | append: '|'
-    endfor
-  endif
+  assign at_defs = 'Villa:villa,Hotel:hotel,Resort:resort,Estate:estate' | split: ','
   assign at_active = ''
   if collection.handle == villa_handle
     assign at_active = 'villa'
@@ -28,21 +22,9 @@
   <a class="ejuno-accom-tab{% if at_active == blank %} is-active{% endif %}" href="{{ at_accom_url }}"{% if at_active == blank %} aria-current="page"{% endif %}>All</a>
   {%- for def in at_defs -%}
     {%- assign parts = def | split: ':' -%}
-    {%- assign t = parts[1] | strip -%}
-    {%- if t == '@villa' -%}
-      {%- comment -%} Trello 657 (reopen): Villa filters the Accommodation listings by the villa tag like the other tabs. {%- endcomment -%}
-      {%- assign t = 'villa' -%}
-      {%- assign t_url = at_accom_url | append: '/villa' -%}{%- assign show = true -%}
-    {%- else -%}
-      {%- assign t = t | handleize -%}
-      {%- assign needle = '|' | append: t | append: '|' -%}
-      {%- assign t_url = at_accom_url | append: '/' | append: t -%}
-      {%- assign show = false -%}
-      {%- if at_tags contains needle -%}{%- assign show = true -%}{%- endif -%}
-    {%- endif -%}
-    {%- if show -%}
-      <a class="ejuno-accom-tab{% if at_active == t %} is-active{% endif %}" href="{{ t_url }}"{% if at_active == t %} aria-current="page"{% endif %}>{{ parts[0] | strip }}</a>
-    {%- endif -%}
+    {%- assign t = parts[1] | strip | handleize -%}
+    {%- assign t_url = at_accom_url | append: '/' | append: t -%}
+    <a class="ejuno-accom-tab{% if at_active == t %} is-active{% endif %}" href="{{ t_url }}"{% if at_active == t %} aria-current="page"{% endif %}>{{ parts[0] | strip }}</a>
   {%- endfor -%}
 </nav>
 <style>

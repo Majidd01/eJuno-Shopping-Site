@@ -382,7 +382,7 @@
     // Check-in/out stays store only endpoints — expand to every night in range.
     // Also expand any 2-date range when the helper isn't on window yet.
     if (dates.length >= 2 && (checkInOut || dates.length === 2)) {
-      var expanded = expandDateRange(dates[0], dates[dates.length - 1], false);
+      var expanded = expandDateRange(dates[0], dates[dates.length - 1], !checkInOut); /* Trello 922: start-end bookings include the last day */
       if (expanded.length) return expanded;
       return [dates[0]];
     }
@@ -1002,7 +1002,7 @@
     if (nextState && !isSelected) {
       var venueCheck = venueDatesReadyForAddons();
       if (!venueCheck.ok) {
-        showVenueValidationMessage(venueCheck.message, 'error');
+        showAddonToast(venueCheck.message, 'error'); /* Trello 862: toast instead of inline message */
         return;
       }
       clearVenueValidationMessage();
@@ -1201,13 +1201,20 @@
     var addonsPanel = document.getElementById('cdp-addons-panel');
     if (addonsPanel && addonsPanel.classList.contains('is-date-locked')) {
       var venueCheck = venueDatesReadyForAddons();
-      if (!venueCheck.ok) showVenueValidationMessage(venueCheck.message, 'error');
+      if (!venueCheck.ok) showAddonToast(venueCheck.message, 'error'); /* Trello 862 */
       return;
     }
     e.preventDefault();
     var cardId = card.getAttribute('data-addon-id');
     if (cardId) toggleAddOnSelection(cardId);
   });
+
+  /* Trello 862: "Include in booking" feedback is a toast, not the inline message under the add-ons. */
+  function showAddonToast(message, type) {
+    clearVenueValidationMessage();
+    if (typeof window.showNotification === 'function' || typeof showNotification === 'function') notify(message, type);
+    else showVenueValidationMessage(message, type);
+  }
 
   function notify(message, type) {
     if (typeof window.showNotification === 'function') window.showNotification(message, type || 'error');

@@ -1,7 +1,7 @@
-<section class="section tight">
-  <div class="container">
-    <div class="plan-map plan-map--open">
-      <div class="plan-map__block plan-map__block--phases">
+<section class="section tight plan-tools-map">
+  <div class="plan-map plan-map--open">
+    <div class="plan-map__block plan-map__block--phases">
+      <div class="container">
         <header class="plan-map__header">
           <p class="plan-map__kicker">{{ section.settings.phases_kicker }}</p>
           <h2 class="plan-map__title">{{ section.settings.phases_heading }}</h2>
@@ -24,10 +24,10 @@
           {% endfor %}
         </ol>
       </div>
+    </div>
 
-      <div class="plan-map__divider" aria-hidden="true"></div>
-
-      <div class="plan-map__block plan-map__block--tools">
+    <div class="plan-map__block plan-map__block--tools">
+      <div class="container">
         <header class="plan-map__header">
           <p class="plan-map__kicker">{{ section.settings.tools_kicker }}</p>
           <h2 class="plan-map__title">{{ section.settings.tools_heading }}</h2>
@@ -52,10 +52,20 @@
                   {%- endif -%}
                 </a>
                 <div class="ej-tool-row__copy">
-                  {%- if block.settings.eyebrow != blank -%}<p class="ej-tool-row__eyebrow">{{ block.settings.eyebrow }}</p>{%- endif -%}
+                  {%- comment -%} t786u #934: tool rows need a visible olive phase label (Share it / Organise it) even when the block eyebrow is empty. {%- endcomment -%}
+                  {%- assign tool_eye = block.settings.eyebrow | strip -%}
+                  {%- if tool_eye == blank -%}
+                    {%- assign tool_title_l = block.settings.title | downcase | strip -%}
+                    {%- if tool_title_l == 'wedding website' or tool_title_l == 'registry' -%}
+                      {%- assign tool_eye = 'Share it' -%}
+                    {%- elsif tool_title_l == 'guest list' or tool_title_l == 'budget' or tool_title_l == 'checklist' -%}
+                      {%- assign tool_eye = 'Organise it' -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                  {%- if tool_eye != blank -%}<p class="ej-tool-row__eyebrow">{{ tool_eye }}</p>{%- endif -%}
                   <h3 class="ej-tool-row__name"><a href="{{ block.settings.url }}">{{ block.settings.title }}</a></h3>
                   <p class="ej-tool-row__text">{{ block.settings.text }}</p>
-                  <a class="ej-tool-row__link" href="{{ block.settings.url }}">{{ section.settings.tool_link_label | default: 'Open' }} &rarr;</a>
+                  <a class="ej-tool-row__link" href="{{ block.settings.url }}">{{ section.settings.tool_link_label | default: 'Open' }}</a>
                 </div>
               </article>
               {%- assign ptr_i = ptr_i | plus: 1 -%}

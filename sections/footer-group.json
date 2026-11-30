@@ -28,13 +28,7 @@
             "url": "/pages/wedding-website"
           }
         },
-        "p2": {
-          "type": "plan_link",
-          "settings": {
-            "label": "Registry",
-            "url": "/pages/registry"
-          }
-        },
+
         "p3": {
           "type": "plan_link",
           "settings": {
@@ -108,7 +102,7 @@
       },
       "block_order": [
         "p1",
-        "p2",
+
         "p3",
         "p4",
         "p6",

@@ -29,12 +29,16 @@
     var co = String(rd.checkOutDate || rd.checkoutDate || (range && dates.length > 1 ? dates[dates.length - 1] : '') || '').slice(0,10);
     out.venueLabel = isService() ? 'Service price' : (range ? 'Villa price' : 'Venue price');
     var nights = range && ci && co ? Math.round((new Date(co) - new Date(ci)) / 86400000) : 0;
+    /* Trello 922: services / venues booked over several days (start - end, both days included) */
+    var ed = !standalone && !range ? String(rd.endDate || '').slice(0,10) : '';
+    var mdays = ed && ci && ed > ci ? Math.round((new Date(ed) - new Date(ci)) / 86400000) + 1 : 0;
+    var perDay = mdays > 0 && typeof window.ejunoPerDayPricing === 'function' && window.ejunoPerDayPricing();
     var name = pd.title || (document.querySelector('h1') && document.querySelector('h1').textContent.trim()) || '';
     var locEl = document.getElementById('venueLocationValue');
     if (!standalone) {
       out.rows.push([isService() ? 'Service' : 'Venue', name]);
       if (locEl && locEl.textContent.trim()) out.rows.push([isService() ? 'Areas served' : 'Location', locEl.textContent.trim()]);
-      out.rows.push(['Dates', nights > 0 ? fmtDate(ci) + ' to ' + fmtDate(co) + ' (' + plural(nights, 'night', 'nights') + ')' : fmtDate(ci)]);
+      out.rows.push(['Dates', nights > 0 ? fmtDate(ci) + ' to ' + fmtDate(co) + ' (' + plural(nights, 'night', 'nights') + ')' : mdays > 0 ? fmtDate(ci) + ' to ' + fmtDate(ed) + ' (' + plural(mdays, 'day', 'days') + ')' : fmtDate(ci)]);
       var vid = String(rd.variantId || '');
       var v = (pd.variants || []).find(function(x){ return String(x.variantId) === vid || String(x.id) === vid; }) || (pd.variants || [])[0] || null;
       var pkg = v ? (v.title || v.name || '') : ''; if (/^default title$/i.test(pkg)) pkg = '';
@@ -44,11 +48,20 @@
       if (price > 0) {
         var label = (pkg ? 'Package: ' + pkg : 'Price') + ' ' + money(price);
         var amt = price;
-        if (nights > 0) { amt = price * nights; label += ' × ' + plural(nights, 'night', 'nights'); }
-        else if (guests > 0 && isBundle(v)) { amt = price * guests; label += ' × ' + plural(guests, 'guest', 'guests'); }
+        var bundlePricing = isBundle(v) || pd.priceType === 'bundle';
+        /* t655u: strict (flexibleDays false) packages are a fixed-length stay sold at the package price as returned, not per night */
+        var flat = nights > 0 && typeof window.ejunoIsFlatStay === 'function' && window.ejunoIsFlatStay(vid);
+        /* t669u: strict packages = package price x fixed nights (minimumStayDays), never shown per night */
+        var fixedN = flat && typeof window.ejunoStrictNights === 'function' ? (Number(window.ejunoStrictNights(vid)) || nights) : nights;
+        if (flat) { amt = price * fixedN; label = (pkg ? 'Package: ' + pkg : 'Price') + ' ' + money(amt) + ' · fixed ' + fixedN + '-night package'; }
+        else if (nights > 0) { amt = price * nights; label += ' × ' + plural(nights, 'night', 'nights'); }
+        else if (guests > 0 && bundlePricing) { amt = price * guests; label += ' × ' + plural(guests, 'guest', 'guests'); }
+        if (perDay) { amt = amt * mdays; label += ' × ' + plural(mdays, 'day', 'days'); }
         out.lines.push([label, amt]); out.total += amt;
-        var sub = nights > 0 ? money(price) + ' per night × ' + plural(nights, 'night', 'nights') : (guests > 0 && isBundle(v) ? money(price) + ' per guest × ' + plural(guests, 'guest', 'guests') : money(price) + (isService() ? ' per booking' : ' per event'));
-        out.venue = { title: name + (pkg ? ' · ' + pkg + ' package' : ''), sub: sub, amount: amt }; out.venueSubtotal = amt;
+        var sub = flat ? 'Fixed ' + fixedN + '-night package price' : nights > 0 ? money(price) + ' per night × ' + plural(nights, 'night', 'nights') : (guests > 0 && bundlePricing ? money(price) + ' per guest × ' + plural(guests, 'guest', 'guests') : money(price) + (isService() ? ' per booking' : ' per event'));
+        if (perDay) sub = sub.replace(' per booking', '').replace(' per event', '') + ' × ' + plural(mdays, 'day', 'days');
+        else if (mdays > 0) sub += ' · ' + plural(mdays, 'day', 'days');
+        out.venue = { title: name + (pkg ? ' · ' + pkg + (/\bpackage\s*$/i.test(pkg) ? '' : ' package') : ''), sub: sub, amount: amt }; out.venueSubtotal = amt;
       } else if (pkg) out.rows.push(['Package', pkg]);
     }
     var items = rd.selectedAddOns || rd.selectedAddons || [];

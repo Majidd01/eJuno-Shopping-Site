@@ -1,14 +1,100 @@
 {% liquid
   assign ejuno_search_blob = product.title | append: ' ' | append: product.vendor | append: ' ' | append: product.type
   for tag in product.tags
+    # Trello 920: High / Low Season tags are not shown or searched on the storefront.
+    assign ej_sl = tag | downcase | replace: '_', ' ' | replace: '-', ' ' | strip
+    if ej_sl == 'high season' or ej_sl == 'low season'
+      continue
+    endif
     assign ejuno_search_blob = ejuno_search_blob | append: ' ' | append: tag
   endfor
-  # Trello 660: home hero Location filter must match the venue location metafield, not just tags.
-  assign ejuno_locs = product.metafields.custom.location.value
+  # Trello 927: venue / service / shop, so the home hero Search can list venues and services only.
+  assign ej_kpt = product.type | downcase | strip
+  assign ej_kvt = product.metafields.custom.vendorType.value | default: product.metafields.custom.vendorType | downcase | strip
+  assign ej_kind = ''
+  if ej_kpt == 'service' or ej_kvt == 'service'
+    assign ej_kind = 'service'
+  elsif ej_kpt == 'product' or ej_kvt == 'product' or ej_kvt contains 'product vendor'
+    assign ej_kind = 'shop'
+  elsif ej_kpt == 'venue' or ej_kvt contains 'venue' or ej_kvt contains 'villa'
+    assign ej_kind = 'venue'
+  endif
+  if ej_kind == blank
+    for tag in product.tags
+      assign ej_kt = tag | downcase | strip
+      if ej_kt == 'catalog' or ej_kt == 'shop' or ej_kt == 'shop product' or ej_kt == 'registry product'
+        assign ej_kind = 'shop'
+        break
+      endif
+    endfor
+  endif
+  if ej_kind == blank
+    for c in product.collections
+      assign ej_kch = c.handle | downcase
+      if ej_kch == 'venues' or ej_kch == 'venue' or ej_kch == 'venue-1' or ej_kch == 'villa' or ej_kch == 'villas' or ej_kch contains 'honeymoon-villa' or ej_kch == 'accommodation'
+        assign ej_kind = 'venue'
+        break
+      elsif ej_kch contains 'service' or ej_kch == 'photo-film' or ej_kch == 'beauty-fashion' or ej_kch == 'design-artistry' or ej_kch == 'entertainment' or ej_kch == 'gastronomy-bar' or ej_kch == 'enhancements' or ej_kch == 'transport'
+        assign ej_kind = 'service'
+        break
+      endif
+    endfor
+  endif
+  if ej_kind == blank
+    assign ej_kind = 'shop'
+  endif
+  # Trello 660 / 942 / t786u: collect regions from custom.location and related metafields
+  # (same areas the PDP can show). List or comma-separated text; never iterate a string into letters.
+  assign ejuno_loc_blob = ''
+  assign ej_loc_keys = 'location,locations,areas_served,areasServed,service_regions,regions,venue_location' | split: ','
+  for ej_loc_key in ej_loc_keys
+    case ej_loc_key
+      when 'location'
+        assign ej_loc_mf = product.metafields.custom.location
+      when 'locations'
+        assign ej_loc_mf = product.metafields.custom.locations
+      when 'areas_served'
+        assign ej_loc_mf = product.metafields.custom.areas_served
+      when 'areasServed'
+        assign ej_loc_mf = product.metafields.custom.areasServed
+      when 'service_regions'
+        assign ej_loc_mf = product.metafields.custom.service_regions
+      when 'regions'
+        assign ej_loc_mf = product.metafields.custom.regions
+      when 'venue_location'
+        assign ej_loc_mf = product.metafields.custom.venue_location
+    endcase
+    assign ej_loc_type = ej_loc_mf.type | default: ''
+    if ej_loc_type contains 'list'
+      for loc in ej_loc_mf.value
+        assign loc_s = loc | strip
+        if loc_s != blank
+          assign ejuno_loc_blob = ejuno_loc_blob | append: loc_s | append: '||'
+        endif
+      endfor
+    else
+      assign ej_loc_str = ej_loc_mf.value | default: ej_loc_mf | append: ''
+      if ej_loc_str != blank
+        assign ej_loc_bits = ej_loc_str | split: ','
+        for loc in ej_loc_bits
+          assign loc_s = loc | strip
+          if loc_s != blank
+            assign ejuno_loc_blob = ejuno_loc_blob | append: loc_s | append: '||'
+          endif
+        endfor
+      endif
+    endif
+  endfor
+  assign ejuno_locs = ejuno_loc_blob | split: '||'
+  assign ejuno_loc_data = ''
   for loc in ejuno_locs
-    assign ejuno_search_blob = ejuno_search_blob | append: ' ' | append: loc
-    if loc contains 'Lake' or loc contains 'lake'
-      assign ejuno_search_blob = ejuno_search_blob | append: ' italian lakes'
+    assign loc_s = loc | strip
+    if loc_s != blank
+      assign ejuno_search_blob = ejuno_search_blob | append: ' ' | append: loc_s
+      assign ejuno_loc_data = ejuno_loc_data | append: loc_s | downcase | append: '|'
+      if loc_s contains 'Lake' or loc_s contains 'lake'
+        assign ejuno_search_blob = ejuno_search_blob | append: ' italian lakes'
+      endif
     endif
   endfor
   assign ejuno_price_cents = product.price_min
@@ -21,7 +107,9 @@
   class="result-card{% if featured %} featured-result{% endif %}"
   data-collection-item
   data-search-keys="{{ ejuno_search_blob | strip | downcase | escape }}"
-  data-locations="{{ ejuno_locs | join: '|' | downcase | escape }}"
+  data-locations="{{ ejuno_loc_data | strip | escape }}"
+  data-product-id="{{ product.id }}"
+  data-ej-kind="{{ ej_kind }}"
   {% if ejuno_price_cents != blank %}data-price-cents="{{ ejuno_price_cents }}"{% endif %}
 >
   {% if product.featured_media %}
@@ -55,23 +143,39 @@
   {% endif %}
   <div class="result-body">
     <h3 class="result-card__title">{{ product.title }}</h3>
-    {%- comment -%} Trello 714 DISC-31: card meta = real location (custom.location) · type; never a placeholder. {%- endcomment -%}
+    {%- comment -%} Trello 714 / 942: service cards show every region clearly, then type. {%- endcomment -%}
     {%- liquid
       assign ejuno_card_type = product.type | strip
-      assign ejuno_meta_parts = ''
-      for loc in ejuno_locs limit: 2
+      assign ejuno_region_line = ''
+      assign ej_loc_seen = '||'
+      for loc in ejuno_locs
         assign loc_s = loc | strip
         if loc_s != blank
-          assign ejuno_meta_parts = ejuno_meta_parts | append: loc_s | append: '||'
+          assign loc_display = ''
+          assign loc_words = loc_s | split: ' '
+          for w in loc_words
+            if loc_display != blank
+              assign loc_display = loc_display | append: ' '
+            endif
+            assign loc_display = loc_display | append: w | capitalize
+          endfor
+          assign loc_key = '||' | append: loc_display | downcase | append: '||'
+          if ej_loc_seen contains loc_key
+            continue
+          endif
+          assign ej_loc_seen = ej_loc_seen | append: loc_display | downcase | append: '||'
+          if ejuno_region_line != blank
+            assign ejuno_region_line = ejuno_region_line | append: ', '
+          endif
+          assign ejuno_region_line = ejuno_region_line | append: loc_display
         endif
       endfor
-      if ejuno_card_type != blank
-        assign ejuno_meta_parts = ejuno_meta_parts | append: ejuno_card_type
-      endif
-      assign ejuno_card_meta = ejuno_meta_parts | split: '||' | join: ' · ' | strip
     -%}
-    {% if ejuno_card_meta != blank %}
-      <div class="result-meta">{{ ejuno_card_meta }}</div>
+    {% if ejuno_region_line != blank %}
+      <div class="result-meta result-meta--regions">{{ ejuno_region_line }}</div>
+    {% endif %}
+    {% if ejuno_card_type != blank %}
+      <div class="result-meta result-meta--type">{{ ejuno_card_type }}</div>
     {% endif %}
     <div class="tagline">
       {%- comment -%} Trello 656/657: chips lead with the tag the shopper filtered by (guest range or accommodation type), then one guest range at most, never three mixed ranges. {%- endcomment -%}
@@ -86,6 +190,9 @@
         assign ej_has_guest = false
         for pt in product.tags
           assign pth = pt | handleize
+          if pth == 'high-season' or pth == 'low-season'
+            continue
+          endif
           if ej_vendor_h != blank and pth == ej_vendor_h
             continue
           endif
@@ -105,6 +212,7 @@
       {%- for tag in product.tags -%}
         {%- if ej_tag_n >= 3 -%}{%- break -%}{%- endif -%}
         {%- assign th = tag | handleize -%}
+        {%- if th == 'high-season' or th == 'low-season' -%}{%- continue -%}{%- endif -%}{%- comment -%} Trello 920 {%- endcomment -%}
         {%- if ej_vendor_h != blank and th == ej_vendor_h -%}{%- continue -%}{%- endif -%}
         {%- assign tn = '|' | append: tag | handleize | append: '|' -%}
         {%- if ej_cur contains tn -%}{%- continue -%}{%- endif -%}

@@ -1,0 +1,228 @@
+/* Trello 906 (meeting with Tara, 19 Nov 2026). Loaded last so it wins over ejuno.css / tara-r4. Desktop + mobile.
+   1+2  Banner-style images are full-bleed like the hero (home: Planning tools photo + vendors banner;
+        Plan Your Wedding: intro photo + tool photos). "Ideas worth keeping" cards stay as they are.
+   3    Plum CTA bands ("Not sure where to start?", "Effortless Planning") are full-width and sit directly on the footer.
+   4    Straight corners on every image.
+   5    Service cards use the Inspiration card style; 7 cards fit as 3 + 4.
+   7    No gap between "Effortless Planning" and the footer.
+   8    Olive (#536046) as a small accent (~3-5%): icons, small kickers, the title rule. Buttons and links stay plum. */
+:root { --ej-olive: #536046; }
+html, body { overflow-x: clip; }
+
+/* ---------- 4. straight image corners everywhere ---------- */
+main img, main picture, main video, main figure,
+.ejuno-services-hub__card, .ejuno-services-hub__media,
+.plan-intro__photo, .plan-intro__photo img,
+.ej-tool-row__media, .ej-tool-row__media img,
+.tools-band--list .tools-photo, .tools-band--list .tools-photo img,
+.full-banner, .full-banner img, .full-banner picture,
+.pdp-gallery, .pdp-gallery img, .pdp-gallery *, .ejuno-gallery img, .result-card img, .journal-card img, .story img, .feature-story img,
+.homepage-regions .region-card, .homepage-regions .region-card img, .region-row .region-card, .region-row .region-card img {
+  border-radius: 0 !important;
+}
+
+/* ---------- 1+2. home: vendors photo banner full-bleed ---------- */
+.ejuno-section .section .container > .full-banner:not(.full-banner--plain) {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  margin-right: 0;
+  box-shadow: none !important;
+}
+.ejuno-section .section .container > .full-banner:not(.full-banner--plain) .banner-copy {
+  left: max(var(--gutter, 64px), calc((100vw - var(--max, 1280px)) / 2 + 56px)) !important;
+}
+
+/* ---------- 1+2. home: Planning tools photo stretched to the left edge, full section height ---------- */
+@media (min-width: 990px) {
+  .tools-band.tools-band--list { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .tools-band--list .container.tools-list-layout {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr) !important;
+    gap: 0 !important;
+    align-items: stretch !important;
+  }
+  .tools-band--list .tools-photo {
+    aspect-ratio: auto !important;
+    height: auto !important;
+    min-height: 680px;
+  }
+  .tools-band--list .tools-photo img { position: relative; height: 100% !important; min-height: 680px; }
+  .tools-band--list .tools-list-col {
+    align-self: center;
+    padding: 88px max(var(--gutter, 64px), calc((100vw - var(--max, 1280px)) / 2)) 88px 64px;
+  }
+}
+@media (max-width: 989px) {
+  .tools-band--list .tools-photo {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    aspect-ratio: 4 / 3 !important;
+  }
+}
+
+/* ---------- 1. Plan Your Wedding: intro photo + tool photos run to the page edge ---------- */
+@media (min-width: 990px) {
+  .plan-intro--photo .plan-intro__photo {
+    margin: 0 calc((100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / -2) 0 0 !important;
+    height: 100%;
+    min-height: 420px;
+  }
+  .plan-intro--photo .plan-intro__photo img { width: 100%; height: 100% !important; min-height: 420px; object-fit: cover; }
+  .ej-tool-row:not(.ej-tool-row--flip) .ej-tool-row__media {
+    margin-left: calc((100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / -2) !important;
+  }
+  .ej-tool-row.ej-tool-row--flip .ej-tool-row__media {
+    margin-right: calc((100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / -2) !important;
+  }
+}
+@media (max-width: 989px) {
+  .plan-intro--photo .plan-intro__photo,
+  .ej-tool-row__media {
+    width: 100vw !important;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* ---------- 3 + 7. plum CTA bands: full width, directly on the footer ---------- */
+.ejuno-section .section .container > .full-banner.full-banner--plain {
+  width: 100vw;
+  max-width: none;
+  margin-left: calc(50% - 50vw);
+  margin-right: 0;
+}
+main#MainContent > .shopify-section:last-child .section:has(> .container > .full-banner--plain) {
+  padding-bottom: 0 !important;
+}
+main#MainContent > .shopify-section:last-child .plan-cta,
+main#MainContent > .shopify-section:last-child .section:has(> .container > .full-banner--plain),
+main#MainContent > .shopify-section:last-child { margin-bottom: 0 !important; }
+body:has(main#MainContent > .shopify-section:last-child .plan-cta--plum) main#MainContent,
+body:has(main#MainContent > .shopify-section:last-child .full-banner--plain) main#MainContent { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+body:has(main#MainContent > .shopify-section:last-child .plan-cta--plum) .shopify-section-group-footer-group,
+body:has(main#MainContent > .shopify-section:last-child .full-banner--plain) .shopify-section-group-footer-group,
+body:has(main#MainContent > .shopify-section:last-child .plan-cta--plum) .shopify-section-group-footer-group > *,
+body:has(main#MainContent > .shopify-section:last-child .full-banner--plain) .shopify-section-group-footer-group > * { margin-top: 0 !important; }
+
+/* ---------- 5. Service cards = Inspiration card style; 7 cards as 3 + 4 ---------- */
+.ejuno-services-hub__grid {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 18px !important;
+}
+.ejuno-services-hub__card {
+  flex: 0 0 calc((100% - 54px) / 4);
+  background: #fff !important;
+  border: 1px solid #ded5ca !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.ejuno-services-hub__card:hover { transform: none !important; box-shadow: none !important; border-color: #c9bcae !important; }
+.ejuno-services-hub__card:nth-child(1) { flex-basis: calc((100% - 36px) * 0.4505); }
+.ejuno-services-hub__card:nth-child(2),
+.ejuno-services-hub__card:nth-child(3) { flex-basis: calc((100% - 36px) * 0.2747); }
+.ejuno-services-hub__media img { height: 260px !important; object-fit: cover; }
+.ejuno-services-hub__card:nth-child(-n+3) .ejuno-services-hub__media img { height: 360px !important; }
+.ejuno-services-hub__body { padding: 22px !important; text-align: left !important; }
+.ejuno-services-hub__card-title {
+  font-family: Newsreader, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
+  font-size: 24px !important;
+  line-height: 30px !important;
+  font-weight: 400 !important;
+  color: #201c19 !important;
+  margin: 7px 0 !important;
+}
+.ejuno-services-hub__card-desc {
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+  color: #4d4540 !important;
+}
+@media (max-width: 1100px) {
+  .ejuno-services-hub__card,
+  .ejuno-services-hub__card:nth-child(2),
+  .ejuno-services-hub__card:nth-child(3) { flex-basis: calc((100% - 18px) / 2); }
+  .ejuno-services-hub__card:nth-child(1) { flex-basis: 100%; }
+  .ejuno-services-hub__card:nth-child(-n+3) .ejuno-services-hub__media img,
+  .ejuno-services-hub__media img { height: 280px !important; }
+  .ejuno-services-hub__card:nth-child(1) .ejuno-services-hub__media img { height: 360px !important; }
+}
+@media (max-width: 640px) {
+  .ejuno-services-hub__card,
+  .ejuno-services-hub__card:nth-child(n) { flex-basis: 100%; }
+  .ejuno-services-hub__card:nth-child(n) .ejuno-services-hub__media img { height: 360px !important; }
+  .ejuno-services-hub__card-title { font-size: 20px !important; line-height: 25px !important; }
+}
+
+/* ---------- 8. olive as a small accent ---------- */
+.tools-band .tool-icon { background: transparent !important; color: var(--ej-olive) !important; }
+.plan-map__kicker,
+.ej-tool-row__eyebrow { color: var(--ej-olive) !important; }
+.ejuno-services-hub__title::after { background: var(--ej-olive) !important; }
+.ejuno-pdp-fact-icon { color: var(--ej-olive) !important; }
+
+/* ===== 906 reopen (23 Nov 2026) ===== */
+/* 4. straight corners: win over page-specific rounded rules (guest list, contact, etc.) */
+main#MainContent img, main#MainContent picture, main#MainContent video, main#MainContent figure,
+main#MainContent .plan-editorial > img, main#MainContent .contact-info__photo, main#MainContent .contact-info__photo img {
+  border-radius: 0 !important;
+}
+
+/* 1. images stretched to the page edge like the hero, on the remaining pages */
+@media (min-width: 990px) {
+  /* Guest list: editorial photo runs to the left edge */
+  .plan-editorial > img {
+    width: calc(100% + (100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / 2) !important;
+    max-width: none !important;
+    margin-left: calc((100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / -2) !important;
+    height: 100% !important;
+    min-height: 420px;
+    object-fit: cover;
+  }
+  /* Platform reviews: hero photo runs to the right edge and the full hero height */
+  .review-hero { padding-top: 0 !important; padding-bottom: 0 !important; }
+  .review-hero__inner { align-items: stretch !important; }
+  .review-hero__inner > .review-copy { align-self: center; padding-top: 56px !important; padding-bottom: 56px !important; }
+  .review-hero__media {
+    width: calc(100% + (100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / 2) !important;
+    max-width: none !important;
+    margin: 0 calc((100vw - min(var(--max, 1280px), 100vw - 2 * var(--gutter, 64px))) / -2) 0 0 !important;
+    height: 100%;
+    min-height: 520px;
+  }
+  .review-hero__media img { width: 100% !important; height: 100% !important; min-height: 520px; object-fit: cover; }
+}
+@media (max-width: 989px) {
+  .plan-editorial > img,
+  .review-hero__media {
+    width: 100vw !important;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: 0 !important;
+  }
+  .review-hero__media img { width: 100% !important; }
+}
+
+/* 3. the two plum CTA bands ("Not sure where to start?" on Home, "Effortless Planning" on Plan Your Wedding)
+      have the same size: 1440 x 400 on desktop, 360 tall on mobile, content centred */
+.ejuno-section .section .container > .full-banner.full-banner--plain,
+section.plan-cta.plan-cta--plum {
+  min-height: 400px !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+section.plan-cta.plan-cta--plum { padding: 48px 0 !important; }
+section.plan-cta.plan-cta--plum > .plan-cta__inner { width: 100%; }
+.ejuno-section .section .container > .full-banner.full-banner--plain { padding: 48px 0 !important; }
+@media (max-width: 749px) {
+  .ejuno-section .section .container > .full-banner.full-banner--plain,
+  section.plan-cta.plan-cta--plum { min-height: 360px !important; padding: 40px 0 !important; }
+}

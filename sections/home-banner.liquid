@@ -13,13 +13,21 @@
 %}
 <section class="section{% if section.settings.tight %} tight{% endif %}">
   <div class="container">
-    <div class="full-banner"{% if section.settings.min_height != blank %} style="min-height:{{ section.settings.min_height }}px"{% endif %}>
+    <div class="full-banner{% if section.settings.style == 'plain' %} full-banner--plain{% elsif section.settings.image == blank and section.settings.fallback_asset == 'HOME-BNR-001.webp' %} full-banner--bnr1{% endif %}"{% if section.settings.style != 'plain' and section.settings.min_height != blank %} style="min-height:{{ section.settings.min_height }}px"{% endif %}>
       {%- comment -%} Trello 689 BUG-09: retina/large-screen srcset up to 3840px when the uploaded image allows it (Shopify never upscales). {%- endcomment -%}
-      {%- if section.settings.image != blank -%}
+      {%- if section.settings.style == 'plain' -%}
+      {%- elsif section.settings.image != blank -%}
         {%- capture ej_bnr_style -%}{% if section.settings.min_height != blank %}height:{{ section.settings.min_height }}px{% endif %}{%- endcapture -%}
         {{ section.settings.image | image_url: width: 3840 | image_tag: widths: '750, 1100, 1500, 2000, 2500, 3000, 3840', sizes: '100vw', loading: 'lazy', alt: alt, width: w, height: h, style: ej_bnr_style }}
       {%- else -%}
-        <img src="{{ src }}" srcset="{{ src }} {{ w }}w" sizes="100vw" alt="{{ alt | escape }}" width="{{ w }}" height="{{ h }}" loading="lazy"{% if section.settings.min_height != blank %} style="height:{{ section.settings.min_height }}px"{% endif %}>
+        {%- if section.settings.fallback_asset == 'HOME-BNR-001.webp' -%}
+        {%- comment -%} Trello 794 item 3.2: HOME-BNR-001 re-export 2560x1040 desktop + 1062x1560 mobile crop {%- endcomment -%}
+        <picture>
+          <source media="(max-width: 749px)" srcset="{{ 'ejuno-794d-3-2-m.jpg' | asset_url }}" width="1062" height="1560">
+          <img src="{{ 'ejuno-794d-3-2-d.jpg' | asset_url }}" alt="{{ alt | escape }}" width="2560" height="1040" loading="lazy"{% if section.settings.min_height != blank %} style="height:{{ section.settings.min_height }}px"{% endif %}>
+        </picture>
+        {%- else -%}
+        <img src="{{ src }}" srcset="{{ src }} {{ w }}w" sizes="100vw" alt="{{ alt | escape }}" width="{{ w }}" height="{{ h }}" loading="lazy"{% if section.settings.min_height != blank %} style="height:{{ section.settings.min_height }}px"{% endif %}>{%- endif -%}
       {%- endif -%}
       <div class="banner-copy">
         <div class="eyebrow">{{ section.settings.eyebrow }}</div>
@@ -43,6 +51,7 @@
 }
 {% endstylesheet %}
 
+<style>.full-banner--bnr1 picture{display:contents}.full-banner--bnr1::after{background:linear-gradient(90deg,rgba(22,18,15,.72) 0%,rgba(22,18,15,.42) 38%,rgba(22,18,15,.10) 68%,transparent 100%)!important}@media(max-width:749px){.full-banner--bnr1::after{background:linear-gradient(0deg,rgba(22,18,15,.78) 0%,rgba(22,18,15,.45) 50%,rgba(22,18,15,.12) 100%)!important}}</style>
 {% schema %}
 {
   "name": "Home banner",
@@ -100,6 +109,16 @@
       "id": "min_height",
       "label": "Min height (px)",
       "default": 520
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Layout",
+      "options": [
+        { "value": "photo", "label": "Photo with text" },
+        { "value": "plain", "label": "Plain dark plum, no photo" }
+      ],
+      "default": "photo"
     }
   ],
   "presets": [

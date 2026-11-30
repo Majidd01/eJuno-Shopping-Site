@@ -161,6 +161,44 @@
     return params;
   }
 
+  /* Trello 974: loader while filters apply / results fetch — hide empty states until done. */
+  function hideCollectionEmptyStates() {
+    document.querySelectorAll('[data-ej-empty], [data-collection-search-empty]').forEach(function (el) {
+      el.hidden = true;
+    });
+  }
+
+  function showFilterLoader(message) {
+    hideCollectionEmptyStates();
+    var el = document.getElementById('ejuno-filter-loader');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ejuno-filter-loader';
+      el.className = 'ejuno-filter-loader';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.innerHTML =
+        '<div class="ejuno-filter-loader__box">' +
+        '<div class="ejuno-booking-step-loader__spinner" aria-hidden="true"></div>' +
+        '<span class="ejuno-filter-loader__text"></span></div>';
+      document.body.appendChild(el);
+    }
+    var text = el.querySelector('.ejuno-filter-loader__text');
+    if (text) text.textContent = message || 'Applying filters\u2026';
+    el.hidden = false;
+    requestAnimationFrame(function () {
+      el.classList.add('is-on');
+    });
+    return el;
+  }
+
+  function hideFilterLoader() {
+    var el = document.getElementById('ejuno-filter-loader');
+    if (!el) return;
+    el.classList.remove('is-on');
+    el.hidden = true;
+  }
+
   function submitFacetForm(root) {
     var form = getFacetForm(root);
     if (!form) return;
@@ -179,6 +217,7 @@
       return;
     }
     var qs = params.toString();
+    showFilterLoader('Applying filters\u2026');
     window.location.assign(url.pathname + (qs ? '?' + qs : ''));
   }
 
@@ -627,16 +666,23 @@
     /* Trello 656: ?loc= (home hero Location) matches the venue's location field only, not tags like 'lake-view'. */
     var ejLoc = '';
     try { ejLoc = normalizeSearchText(new URLSearchParams(window.location.search).get('loc') || ''); } catch (e) {}
+    /* Trello 923 (t722u): a region shows only venues whose location IS that region (exact match on the
+       location field, with spelling aliases). No partial matches (Lake Como no longer pulls in Lake Garda),
+       and venues without a location never appear under a region. */
+    var EJ_LOC_ALIASES = {
+      'lake como': ['lake como', 'como', 'italian lakes'], 'italian lakes': ['lake como', 'como', 'italian lakes'],
+      'tuscany': ['tuscany', 'toscana', 'florence', 'firenze'], 'amalfi coast': ['amalfi coast', 'amalfi', 'costiera amalfitana'],
+      'puglia': ['puglia', 'apulia'], 'sicily': ['sicily', 'sicilia'], 'rome': ['rome', 'roma'], 'venice': ['venice', 'venezia']
+    };
+    /* Trello 927: ?scope=venues-services (home hero Search) lists venues and services, never shop / registry products. */
+    var ejScope = '';
+    try { ejScope = new URLSearchParams(window.location.search).get('scope') === 'venues-services' ? '1' : ''; } catch (e) {}
+    if (ejScope) { noun = 'results'; nounOne = 'result'; }
     function ejCardInLocation(card, loc) {
       var raw = card.getAttribute('data-locations');
-      if (raw == null || raw === '') {
-        return normalizeSearchText(card.getAttribute('data-search-keys') || '').indexOf(loc) !== -1;
-      }
-      var parts = raw.split('|').map(normalizeSearchText);
-      return parts.some(function (l) {
-        if (loc === 'italian lakes' || loc === 'lake como') return l.indexOf('lake') !== -1 || l.indexOf('como') !== -1;
-        return l === loc || l.indexOf(loc) !== -1;
-      });
+      if (raw == null || raw === '') return false;
+      var want = EJ_LOC_ALIASES[loc] || [loc];
+      return raw.split('|').map(normalizeSearchText).some(function (l) { return want.indexOf(l) !== -1; });
     }
 
     function filterCards(tokens) {
@@ -654,6 +700,7 @@
             return haystack.indexOf(token) !== -1;
           });
         if (match && ejLoc) match = ejCardInLocation(card, ejLoc);
+        if (match && ejScope && card.getAttribute('data-ej-kind') === 'shop') match = false;
         card.classList.toggle('is-filtered-out', !match);
         if (match && !card.classList.contains('is-price-filtered-out')) visible += 1;
       });
@@ -667,17 +714,19 @@
 
     function applyCollectionSearch() {
       var tokens = searchTokens(input.value);
-      grid.setAttribute('data-ejuno-search-active', tokens.length || ejLoc ? '1' : '');
+      grid.setAttribute('data-ejuno-search-active', tokens.length || ejLoc || ejScope ? '1' : '');
       var res = filterCards(tokens);
       var needAll =
-        (tokens.length || ejLoc) &&
+        (tokens.length || ejLoc || ejScope) &&
         !grid.dataset.ejunoAllLoaded &&
         !grid.dataset.ejunoAllLoadFailed &&
         document.querySelector('[data-load-more-wrap] [data-load-more]');
 
       if (needAll || loadingAll) {
         if (emptyEl) emptyEl.hidden = true;
+        hideCollectionEmptyStates();
         setSearchStatus('Searching all ' + noun + '\u2026');
+        showFilterLoader('Loading results\u2026');
         if (!loadingAll) {
           loadingAll = true;
           grid.classList.add('is-searching-all');
@@ -686,6 +735,7 @@
             loadingAll = false;
             grid.classList.remove('is-searching-all');
             grid.removeAttribute('aria-busy');
+            hideFilterLoader();
             if (ok) grid.dataset.ejunoAllLoaded = '1';
             else grid.dataset.ejunoAllLoadFailed = '1';
             applyCollectionSearch();
@@ -695,8 +745,15 @@
       }
 
       if (emptyEl) {
-        var showEmpty = (tokens.length > 0 || !!ejLoc) && res.visible === 0 && res.productCardCount > 0;
+        var showEmpty = (tokens.length > 0 || !!ejLoc || !!ejScope) && res.visible === 0 && res.productCardCount > 0;
         emptyEl.hidden = !showEmpty;
+        var emptyTitle = emptyEl.querySelector('[data-collection-search-empty-title]');
+        if (emptyTitle && showEmpty) {
+          var q = String(input.value || '').trim();
+          emptyTitle.textContent = q
+            ? 'Nothing matches \u201c' + q + '\u201d yet'
+            : (ejLoc ? 'Nothing matches that region yet' : 'Nothing matches your search yet');
+        }
       }
       if (tokens.length && res.visible > 0) {
         setSearchStatus(
@@ -706,11 +763,13 @@
         var locLabel = new URLSearchParams(window.location.search).get('loc');
         if (/italian lakes/i.test(locLabel)) locLabel = 'Lake Como';
         setSearchStatus(res.visible + ' ' + (res.visible === 1 ? nounOne : noun) + ' in ' + locLabel);
+      } else if (ejScope && res.visible > 0) {
+        setSearchStatus(res.visible + ' venues & services');
       } else {
         setSearchStatus('');
       }
 
-      syncLoadMoreForGrid(res.visible, ejLoc ? [ejLoc].concat(tokens) : tokens, res.productCardCount);
+      syncLoadMoreForGrid(res.visible, ejLoc || ejScope ? [ejLoc || 'venues-services'].concat(tokens) : tokens, res.productCardCount);
       updateResultsCount(grid);
     }
 
@@ -733,7 +792,7 @@
     // Trello 793: an empty search explains what to type instead of doing nothing.
     function submitSearch() {
       applyCollectionSearch();
-      if (!input.value.trim() && !ejLoc) setSearchStatus('Type a venue, service or location in the search box, e.g. \u201cTuscany\u201d or \u201cvilla\u201d.');
+      if (!input.value.trim() && !ejLoc && !ejScope) setSearchStatus('Type a venue, service or location in the search box, e.g. \u201cTuscany\u201d or \u201cvilla\u201d.');
     }
     toolbar.querySelectorAll('[data-collection-search-btn]').forEach(function (searchBtn) {
       searchBtn.addEventListener('click', submitSearch);
@@ -869,14 +928,23 @@
       enforcePriceFilterFromUrl(grid);
       if (typeof window.ejunoFilterCollectionCards === 'function') window.ejunoFilterCollectionCards();
     }
-    function fetchDoc(url) {
+    /* Trello 927: the all-products list has ~25 pages; a busy (429 / 5xx) or dropped page no longer stops the
+       whole load. Each page is retried up to 4 times, waiting longer when Shopify says "too many requests". */
+    function fetchDoc(url, tries) {
+      tries = tries || 0;
+      var busy = false;
       return fetch(url, { credentials: 'same-origin' })
         .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) { busy = res.status === 429; throw new Error('HTTP ' + res.status); }
           return res.text();
         })
         .then(function (html) {
           return new DOMParser().parseFromString(html, 'text/html');
+        })
+        .catch(function (err) {
+          if (tries >= 4) throw err;
+          var wait = (busy ? 2000 : 600) * (tries + 1);
+          return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return fetchDoc(url, tries + 1); });
         });
     }
     function sequential(url, guard) {
@@ -1014,9 +1082,12 @@
       updateResultsCount(grid);
     }
     grid.classList.add('is-searching-all');
+    hideCollectionEmptyStates();
+    showFilterLoader('Applying filters\u2026');
     if (btn.closest('[data-load-more-wrap]')) btn.closest('[data-load-more-wrap]').hidden = true;
     loadAllCollectionPages().then(function () {
       grid.classList.remove('is-searching-all');
+      hideFilterLoader();
       if (grid.getAttribute('data-ejuno-search-active') === '1') { grid.querySelectorAll('.is-page-hidden').forEach(function (c) { c.classList.remove('is-page-hidden'); }); return; }
       paint();
     });

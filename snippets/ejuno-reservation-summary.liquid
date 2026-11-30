@@ -17,6 +17,7 @@ function vcShowSummary(data, raw, payload){
     var useCheckout = typeof window.usesCheckInCheckOutDates === 'function' && window.usesCheckInCheckOutDates();
     var dateText = '';
     if (useCheckout && (raw && (raw.checkoutDate || raw.checkOutDate) || sel.length > 1)) dateText = vcFmtDate(dates[0] || sel[0]) + ' to ' + vcFmtDate((raw && (raw.checkoutDate || raw.checkOutDate)) || sel[sel.length-1]);
+    else if (raw && raw.endDate && raw.date && String(raw.endDate) > String(raw.date)) { var md = Math.round((new Date(String(raw.endDate).slice(0,10)) - new Date(String(raw.date).slice(0,10)))/86400000) + 1; dateText = vcFmtDate(raw.date) + ' to ' + vcFmtDate(raw.endDate) + ' (' + md + ' days)'; } /* Trello 922 */
     else dateText = (dates.length ? dates : sel).map(vcFmtDate).join(', ');
     var guests = vcPick(raw, ['capacity','noOfGuests','numberOfGuests','guests','noOfPersons','adults']) || vcPick(payload, ['capacity']) || vcPick(api, ['capacity','noOfGuests','numberOfGuests']);
     var vid = String((payload && payload.variantId) || (raw && raw.variantId) || '');

@@ -1,0 +1,62 @@
+/* Trello 874 (t645u, 2026-11-17): Packages section in the left content column. */
+.ejuno-pkgs{margin:28px 0 36px;padding:0;scroll-margin-top:96px;outline:none;border-radius:20px;transition:box-shadow .25s ease}
+.ejuno-pkgs[hidden]{display:none!important}
+.ejuno-pkgs__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 6px}
+.ejuno-pkgs .ejuno-pkgs__title{margin:0}
+.ejuno-pkgs__count{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--muted,#6d645d);white-space:nowrap}
+.ejuno-pkgs__hint{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted,#6d645d)}
+.ejuno-pkgs__hint[hidden]{display:none!important}
+.ejuno-pkgs__error{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 14px;border:1px solid rgba(122,63,82,.35);border-radius:12px;background:rgba(122,63,82,.07);color:#7A3F52;font-size:14px;font-weight:600;line-height:1.4}
+.ejuno-pkgs__error::before{content:'!';display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#7A3F52;color:#fff;font-size:12px;font-weight:700}
+.ejuno-pkgs__error[hidden]{display:none!important}
+.ejuno-pkgs__sr,.ejuno-pkgs .ejuno-pkg-card__input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0}
+.ejuno-pkgs .ejuno-pkgs__native{display:none!important}
+.ejuno-pkgs__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:0 0 4px}
+.ejuno-pkg-card{position:relative;display:flex;align-items:flex-start;gap:12px;min-width:0;margin:0;padding:16px 16px 16px 14px;border:1.5px solid var(--line,#ded5ca);border-radius:16px;background:#fffdf9;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease,transform .18s ease;-webkit-tap-highlight-color:transparent}
+.ejuno-pkg-card:hover{border-color:#c9a9b3;background:#fff;box-shadow:0 6px 18px rgba(32,28,25,.06)}
+.ejuno-pkg-card.is-selected{border-color:#7A3F52;background:#fff;box-shadow:0 0 0 1px #7A3F52,0 8px 22px rgba(122,63,82,.12)}
+.ejuno-pkg-card:has(.ejuno-pkg-card__input:focus-visible){outline:2px solid #7A3F52;outline-offset:3px}
+.ejuno-pkg-card.is-disabled{cursor:not-allowed;opacity:.55}
+.ejuno-pkg-card.is-disabled:hover{border-color:var(--line,#ded5ca);box-shadow:none}
+.ejuno-pkg-card__radio{flex:0 0 20px;width:20px;height:20px;margin-top:2px;border:1.5px solid #b9aaa0;border-radius:50%;background:#fff;box-sizing:border-box;transition:border-color .18s ease,box-shadow .18s ease}
+.ejuno-pkg-card.is-selected .ejuno-pkg-card__radio{border-color:#7A3F52;box-shadow:inset 0 0 0 4px #fff;background:#7A3F52}
+.ejuno-pkg-card__body{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto}
+.ejuno-pkg-card__name{font-size:16px;line-height:1.35;font-weight:500;color:var(--ink,#201c19);overflow-wrap:anywhere;word-break:normal}
+.ejuno-pkg-card__meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ejuno-pkg-card__price{font-size:17px;line-height:1.3;font-weight:700;color:#7A3F52}
+.ejuno-pkg-card__unit{font-size:12px;color:var(--muted,#6d645d);margin-left:-6px}
+.ejuno-pkg-card__unit[hidden],.ejuno-pkg-card__season[hidden]{display:none!important}
+.ejuno-pkg-card__season{display:inline-block;padding:2px 9px;border:1px solid rgba(122,63,82,.25);border-radius:999px;background:rgba(122,63,82,.06);font-size:10.5px;line-height:1.5;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#7A3F52;white-space:nowrap}
+.ejuno-pkg-card__na{font-size:12px;font-weight:600;color:#8a7f77}
+.ejuno-pkg-card__check{position:absolute;top:-9px;right:12px;padding:2px 9px;border-radius:999px;background:#7A3F52;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:translateY(3px);transition:opacity .18s ease,transform .18s ease;pointer-events:none}
+.ejuno-pkg-card.is-selected .ejuno-pkg-card__check{opacity:1;transform:none}
+/* Selected package details (rendered by ejuno-registry-package-fixes.js + ejuno-package-details-clamp.js) */
+.ejuno-pkgs .ejuno-package-desc{margin:14px 0 0;padding:18px 20px;border:1px solid var(--line,#ded5ca);border-radius:16px;background:#fff}
+.ejuno-pkgs .ejuno-package-desc__text{font-size:15px;line-height:1.6}
+.ejuno-pkgs .ejuno-package-price--solo{margin:14px 0 0}
+.ejuno-pkgs.ejuno-pkgs--none #ejuno-package-desc,.ejuno-pkgs.ejuno-pkgs--none #ejuno-package-price-solo{display:none!important}
+/* attention state when Request availability is clicked without a package */
+.ejuno-pkgs.is-attention{animation:ejunoPkgPulse 1.4s ease}
+.ejuno-pkgs.is-attention .ejuno-pkg-card:not(.is-disabled){border-color:#7A3F52}
+@keyframes ejunoPkgPulse{0%{box-shadow:0 0 0 0 rgba(122,63,82,.0)}20%{box-shadow:0 0 0 8px rgba(122,63,82,.18)}100%{box-shadow:0 0 0 0 rgba(122,63,82,0)}}
+@media (prefers-reduced-motion:reduce){.ejuno-pkgs.is-attention{animation:none}.ejuno-pkg-card,.ejuno-pkg-card__check{transition:none}}
+/* Booking card: compact package summary + required message */
+.ejuno-pkg-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line,#ded5ca);border-radius:14px;background:var(--paper,#fffdf9)}
+.ejuno-pkg-summary__label{flex:1 0 100%;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted,#6d645d)}
+.ejuno-pkg-summary__value{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:14px;line-height:1.4;color:var(--ink,#201c19)}
+.ejuno-pkg-summary__value strong{font-weight:500;overflow-wrap:anywhere}
+.ejuno-pkg-summary__price{font-weight:700;color:#7A3F52}
+.ejuno-pkg-summary__value--empty{color:var(--muted,#6d645d)}
+.ejuno-pkg-summary__link{flex:0 0 auto;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:#7A3F52;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ejuno-pkg-summary.is-empty{border-style:dashed}
+.ejuno-pkg-required{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:rgba(122,63,82,.08);color:#7A3F52;font-size:13px;font-weight:600;line-height:1.4}
+.ejuno-pkg-required[hidden]{display:none!important}
+@media (max-width:749px){
+  .ejuno-pkgs{margin:22px 0 28px}
+  .ejuno-pkgs__list{grid-template-columns:1fr;gap:10px}
+  .ejuno-pkg-card{padding:14px 14px 14px 12px}
+  .ejuno-pkg-card__name{font-size:15px}
+  .ejuno-pkgs .ejuno-package-desc{padding:16px}
+}
+/* #873 (2026-11-17, QA "package names are too bold"): names 600 -> 500 above. Deposit amount next to Initial Deposit (#873 point 3). */
+#da .ejuno-deposit-amount{font-weight:500}

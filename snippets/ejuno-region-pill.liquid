@@ -1,0 +1,49 @@
+{%- comment -%}
+  Trello 923: "Region" pill on venue / service collections. The regions are the hardcoded list from
+  ejuno-regions. The region is sent as ?loc=<region> (the same location match the home hero uses,
+  ejuno-collection.js). "All regions" removes it.
+  Trello 945: picking a region is staged like every other filter (radio + Reset / Apply footer); nothing
+  changes until Apply / Apply all. The staged value lives in the hidden name="loc" input, which the facet
+  form submits with the other filters. ejuno-regions-923.js marks the current region, shows its name on the
+  pill and adds a "Region: <name>" chip + Filter count once applied.
+{%- endcomment -%}
+{%- capture ejr_names -%}{%- render 'ejuno-regions' -%}{%- endcapture -%}
+{%- liquid
+  assign ejr_regions = ejr_names | strip | split: '|'
+-%}
+{%- comment -%} Trello 923 (t722u): with ?loc= the first page of cards stays hidden until ejuno-collection.js has
+  filtered it (it sets data-ejuno-search-active on the grid), so other regions never flash for a moment. {%- endcomment -%}
+<style>html.ej-loc-pending .ejuno-collection-toolbar [data-collection-grid]:not([data-ejuno-search-active="1"]) .result-card{visibility:hidden}</style>
+<script>(function(){if(!/[?&](loc=[^&]|scope=venues-services)/.test(location.search))return;var h=document.documentElement;h.classList.add('ej-loc-pending');setTimeout(function(){h.classList.remove('ej-loc-pending');},8000);})();</script>
+<details class="ejuno-facet-pill ejuno-facet-pill--region" data-facet-pill data-ejuno-region-pill data-facet-label="Region">
+  <summary class="chip ejuno-facet-pill__trigger">
+    <span data-ejuno-region-label>Region</span>
+  </summary>
+  <div class="ejuno-facet-pill__panel">
+    <div class="ejuno-facet-pill__panel-head">
+      <p class="ejuno-facet-pill__panel-title">Region</p>
+    </div>
+    <input type="hidden" name="loc" value="" data-ejuno-region-value>
+    <ul class="ejuno-facet-pill__list ejuno-region-pill__list" role="radiogroup" aria-label="Region">
+      <li>
+        <label class="ejuno-facet-pill__option ejuno-region-pill__option">
+          <input type="radio" value="" data-ejuno-region="" checked>
+          <span>All regions</span>
+        </label>
+      </li>
+      {%- for r in ejr_regions -%}
+        {%- assign r_s = r | strip -%}
+        <li>
+          <label class="ejuno-facet-pill__option ejuno-region-pill__option">
+            <input type="radio" value="{{ r_s | escape }}" data-ejuno-region="{{ r_s | escape }}" data-facet-input>
+            <span>{{ r_s }}</span>
+          </label>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <div class="ejuno-facet-pill__footer">
+      <button type="button" class="btn secondary" data-facet-clear-panel>Reset</button>
+      <button type="submit" class="btn primary" data-facet-apply-panel>Apply</button>
+    </div>
+  </div>
+</details>

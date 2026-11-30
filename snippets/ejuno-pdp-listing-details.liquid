@@ -71,9 +71,12 @@ body.ejuno-ld-has-details .ejuno-pdp-facts{display:none!important}
   window.ejunoOtherVenueText=otherVenueText;
   function fixHeroBadges(pd){var c=otherVenueText(pd);if(!c)return;document.querySelectorAll('.ejuno-pdp-category-badge').forEach(function(b){if(/^others?$/i.test(b.textContent.trim()))b.textContent=c;});}
   // Trello 711 reopen #3: one clean location line in "Plan around this venue"
-  function fullAddress(vl){var parts=[];String(clean(vl.address)).split(',').concat([clean(vl.city),clean(vl.province),list(vl.regions&&vl.regions.length?vl.regions:vl.region).join(', '),clean(vl.zip),clean(vl.country)]).forEach(function(p){p=clean(p);if(/^it$/i.test(p))p='Italy';if(p)parts.push(p);});
+  function fullAddress(vl){var parts=[];String(clean(vl.address)).split(',').concat([clean(vl.city),clean(vl.province)],list(vl.regions&&vl.regions.length?vl.regions:vl.region),[clean(vl.zip),clean(vl.country)]).forEach(function(p){p=clean(p);if(/^it$/i.test(p))p='Italy';if(p)parts.push(p);});
     var seen={},out=[];for(var i=parts.length-1;i>=0;i--){var k=parts[i].toLowerCase();if(!seen[k]){seen[k]=1;out.unshift(parts[i]);}}return out.join(', ');}
-  function fixPlanLocation(pd){var el=document.getElementById('venueLocationValue');if(!el||!pd||!pd.venueLocation)return;var a=fullAddress(pd.venueLocation);if(a&&el.textContent!==a)el.textContent=a;}
+  // Trello 841: a service's "Areas Served" shows only its locations (regions/cities), each once; no province or country repeats.
+  function areasServed(vl){var a=list(vl.regions&&vl.regions.length?vl.regions:vl.region);if(!a.length)a=list([clean(vl.city),clean(vl.province)].filter(Boolean));if(!a.length&&clean(vl.country))a=[/^it$/i.test(clean(vl.country))?'Italy':clean(vl.country)];return a.join(', ');}
+  function isServicePd(pd){return /^service$/i.test(String((pd&&(pd.vendorType||pd.type))||window.ejunoVendorType||''))||!!document.querySelector('.ejuno-pdp--service');}
+  function fixPlanLocation(pd){var el=document.getElementById('venueLocationValue');if(!el||!pd||!pd.venueLocation)return;var svc=isServicePd(pd);var a=svc?areasServed(pd.venueLocation):fullAddress(pd.venueLocation);if(a&&el.textContent!==a)el.textContent=a;if(svc){var row=document.getElementById('venueLocation');if(row){if(a)row.style.removeProperty('display');else row.style.setProperty('display','none','important');}}}
   function num(v){var n=parseInt(v,10);return isFinite(n)&&n>0?n:null;}
   function chips(a){return '<ul class="ejuno-ld__chips">'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
   function block(id,title,inner){return inner?'<section class="ejuno-ld__block" id="'+id+'"><h3 class="ejuno-highlights__title">'+esc(title)+'</h3>'+inner+'</section>':'';}
@@ -128,7 +131,7 @@ body.ejuno-ld-has-details .ejuno-pdp-facts{display:none!important}
       ['Ceremony types',ceremony.join(', ')],
       ['Space setting',pretty(pd.spaceSetting||'')],
       // Trello 766: View setting and Wedding style stay as tags for filtering but are not shown on the PDP.
-      ['Overnight stay',isVenue&&clean(pd.overnightStay||pd.guestAccommodation)?pretty(pd.overnightStay||pd.guestAccommodation):''],
+      ['Accommodation',isVenue&&clean(pd.overnightStay||pd.guestAccommodation)?pretty(pd.overnightStay||pd.guestAccommodation):''],
       ['Languages',list(pd.languages).join(', ')]
     ]);
     var amen=list([].concat(pd.highlights||[],pd.amenities||[],pd.amenitiesAndServices||[]));
@@ -145,18 +148,32 @@ body.ejuno-ld-has-details .ejuno-pdp-facts{display:none!important}
     var ev=swapOther(list(pd.eventTypesHosted||pd.eventTypes),otherEventText(pd));
     html+=block('ejuno-ld-events',isVenue?'Events we host':'Events we cover',ev.length?chips(ev):'');
     // Rules
-    var rules=[['Alcohol',rawText(pd.alcoholRules)],['Noise & music',rawText(pd.noiseRules)],['Food & catering',rawText(pd.cateringRules)]].filter(function(r){return r[1];});
-    html+=block('ejuno-ld-rules',isVenue?'Venue rules & policies':'Rules & policies',rules.length?'<div class="ejuno-ld__cards">'+rules.map(function(r){return '<div class="ejuno-ld__card"><small>'+esc(r[0])+'</small>'+clampHtml('p',r[1])+'</div>';}).join('')+'</div>':'');
+    // #873 point 4 (2026-11-17): order + names as on the card: Catering (food), Alcohol rules, Time limit / noise rules
+    var rules=[['Catering (food)',rawText(pd.cateringRules)],['Alcohol rules',rawText(pd.alcoholRules)],['Time limit / noise rules',rawText(pd.noiseRules)]].filter(function(r){return r[1];});
+    html+=block('ejuno-ld-rules',isVenue?'Venue rules':'Rules & policies',rules.length?'<div class="ejuno-ld__cards">'+rules.map(function(r){return '<div class="ejuno-ld__card"><small>'+esc(r[0])+'</small>'+clampHtml('p',r[1])+'</div>';}).join('')+'</div>':'');
     // Terms
     var cancel=dedupeText(pd.cancellationPolicy), refund=dedupeText(pd.refundPolicy);
     if(/^null( updated)?$/i.test(cancel))cancel='';
-    var turl=clean(pd.termsUrl||pd.termsAndConditionsUrl||pd.tcUrl);
-    if(turl&&!/^https?:\/\//i.test(turl))turl='https://'+turl;
-    if(turl&&!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(turl))turl='';
-    var terms=rows([['Cancellation & refunds',cancel],['Refund policy',refund!==cancel?refund:'']]);
-    terms=terms.replace(/<dd>([\s\S]*?)<\/dd>/g,function(m,t){return '<dd>'+clampHtml('div',t,true)+'</dd>';});
-    if(turl)terms+='<a class="ejuno-ld__link" href="'+esc(turl)+'" target="_blank" rel="noopener noreferrer">Read the vendor\u2019s full terms &amp; conditions <span aria-hidden="true">\u2197</span></a>';
-    html+=block('ejuno-ld-terms','Terms & conditions',terms);
+    // t633u (2026-11-17): vendor portal "Terms & Conditions" field (API termsUrl) gets its own section again
+    // (reverses #859 for this field only). A URL/domain renders as a link, anything else as text.
+    var tval=clean(pd.termsUrl||pd.termsAndConditionsUrl||pd.tcUrl);if(/^null( updated)?$/i.test(tval))tval='';
+    var tcv='';
+    if(tval){if(/^(https?:\/\/)?(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(tval)){var thref=/^https?:\/\//i.test(tval)?tval:'https://'+tval;tcv='<a class="ejuno-ld__link ejuno-ld__tc-link" style="margin-top:0;overflow-wrap:anywhere;word-break:break-word" href="'+esc(thref)+'" target="_blank" rel="noopener noreferrer">'+esc(tval.replace(/^https?:\/\//i,'').replace(/\/$/,''))+'</a>';}else{tcv='<div class="ejuno-ld__text">'+clampHtml('div',tval.replace(/\*\*/g,''))+'</div>';}}
+    // #861 (2026-11-16): Terms & conditions and Cancellation & refund rules are two separate sections,
+    // each with its own heading, content and See more. (#859: no vendor full-T&C link.)
+    var pp=pd.paymentPolicy||{};var dep=num(pp.depositPercentage);
+    var inst=(Array.isArray(pp.installments)?pp.installments:[]).filter(function(x){return x&&num(x.percentage);});
+    var bal=inst.map(function(x){var d=parseInt(x.dueDaysBeforeEvent,10);return num(x.percentage)+'% '+(isFinite(d)&&d>0?'due '+d+' day'+(d===1?'':'s')+' before the event':'due on the event date');}).join('\n');
+    var adv=num(pd.minimumAdvanceBookingDays);
+    var tc=rows([['Deposit',dep?dep+'% of the total to confirm the booking':''],['Remaining balance',bal],['Booking notice',adv?'Book at least '+adv+' day'+(adv===1?'':'s')+' in advance':'']]);
+    tc=tc.replace(/<dd>([\s\S]*?)<\/dd>/g,function(m,t){return '<dd>'+clampHtml('div',t,true)+'</dd>';});
+    html+=block('ejuno-ld-terms','Terms & policies',tc);
+    html+=block('ejuno-ld-tc','Terms & conditions',tcv);
+    var md=function(t){return String(t||'').replace(/\*\*/g,'').trim();};
+    var cr='';
+    if(cancel)cr+='<div class="ejuno-ld__text">'+clampHtml('div',md(cancel))+'</div>';
+    if(refund&&refund!==cancel)cr+='<div class="ejuno-ld__sub">Refund policy</div><div class="ejuno-ld__text">'+clampHtml('div',md(refund))+'</div>';
+    html+=block('ejuno-ld-cancellation','Cancellation & refund rules',cr);
     root.innerHTML=html;
     root.hidden=!html;
     measureClamps(root);requestAnimationFrame(function(){measureClamps(root);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){measureClamps(root);});

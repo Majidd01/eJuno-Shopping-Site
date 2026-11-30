@@ -1,0 +1,658 @@
+{% comment %}
+  Trello 814: On every store page load, if a couple or guest token is present,
+  call the platform session API. If the session is expired or invalid, clear
+  store login the same way header Sign out does, show a short notice, and open
+  the existing login popup. Store Sign out also calls the matching logout API.
+{% endcomment %}
+{% style %}
+/* Login popup styles (from ejuno-product-booking-theme.css) so the OTP modal looks right on every page, not only venue PDP. */
+.login-popup .cdp-modal-close, .ejuno-login-popup .cdp-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  min-height: 0;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+/* —— Login OTP popup —— */
+.login-popup,
+.ejuno-login-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 10110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(22, 18, 15, 0.58);
+  backdrop-filter: blur(6px);
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+.login-popup .login-modal {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: min(92vh, 640px);
+  overflow: auto;
+  padding: 26px 24px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.login-popup .login-modal .cdp-modal-close {
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.login-popup .tabs {
+  display: flex;
+  gap: 6px;
+  /* Keep clear of the absolute Close (X) in the top-right */
+  margin: 0 44px 22px 0;
+  max-width: calc(100% - 44px);
+  padding: 4px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.login-popup .tab-btn {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.login-popup .tab-btn.active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(38, 28, 20, 0.08);
+}
+
+.login-popup .login-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.login-popup .login-header h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.login-popup .login-header p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.login-popup .login-email-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.login-popup .loginEmail.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.login-popup .sendOtpBtn.btn,
+.login-popup .verifyOtpBtn.btn {
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--berry);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.login-popup .verifyOtpBtn.btn {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.login-popup .sendOtpBtn.btn:hover,
+.login-popup .verifyOtpBtn.btn:hover {
+  background: var(--berry-dark);
+}
+
+.login-popup .login-otp-sent {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.login-popup .otpEmail {
+  display: block;
+  margin-top: 4px;
+  color: var(--berry);
+  font-weight: 600;
+}
+
+.login-popup .otp-wrapper {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.login-popup .otp-input {
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.login-popup .otp-input:focus {
+  outline: none;
+  border-color: var(--berry);
+  box-shadow: 0 0 0 2px rgba(155, 80, 104, 0.15);
+}
+
+.login-popup .resend {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.login-popup .resendOtpBtn {
+  border: 0;
+  background: transparent;
+  color: var(--berry);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  font-family: var(--sans);
+}
+
+.login-popup .resendOtpBtn:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.login-popup .msg {
+  display: none;
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.login-popup .msg.error {
+  color: #8b3a48;
+}
+
+.login-popup .msg.success {
+  color: var(--olive);
+}
+
+.login-popup .login-signup {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.login-popup .login-signup__link {
+  color: var(--berry);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.login-popup .login-signup__link:hover {
+  color: var(--berry-dark);
+}
+
+/* Trello 892 (t674u): soft 1px plum focus state for the login email and OTP inputs (Couple + Guest tabs), replacing the thick black browser outline. */
+.login-popup .loginEmail.input:focus,
+.login-popup .loginEmail.input:focus-visible,
+.ejuno-login-popup .loginEmail:focus,
+.ejuno-login-popup .loginEmail:focus-visible,
+.login-popup .otp-input:focus,
+.login-popup .otp-input:focus-visible,
+.ejuno-login-popup .otp-input:focus,
+.ejuno-login-popup .otp-input:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border: 1px solid #7a3f52 !important;
+  box-shadow: 0 0 0 3px rgba(122, 63, 82, 0.14) !important;
+}
+
+@media (max-width: 520px) {
+  .login-popup .tabs {
+    margin-right: 40px;
+    max-width: calc(100% - 40px);
+  }
+
+  .login-popup .login-modal .cdp-modal-close {
+    top: 10px;
+    right: 10px;
+  }
+
+  .login-popup .login-email-row {
+    flex-direction: column;
+  }
+
+  .login-popup .sendOtpBtn.btn {
+    width: 100%;
+  }
+
+  .login-popup .otp-input {
+    width: 40px;
+    height: 44px;
+  }
+}
+{% endstyle %}
+{%- comment -%} Trello 904: password field + OTP confirmation in the login popup (separate assets). {%- endcomment -%}
+{{ 'ejuno-login-password.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-login-password.js' | asset_url }}" defer data-ejuno-login-password="1"></script>
+<script src="{{ 'ejuno-session-revoked.js' | asset_url }}" data-ejuno-session-revoked="1"></script>
+<script data-ejuno-session-sync="1">
+(function () {
+  if (window.__ejunoSessionSyncDefined) return;
+  window.__ejunoSessionSyncDefined = true;
+
+  var AUTH_KEYS = [
+    'authToken',
+    'customerId',
+    'customerEmail',
+    'customerFirstName',
+    'customerLastName',
+    'customerName',
+    'customerRole',
+    'customerType',
+    'customerPhone'
+  ];
+  var EXPIRED_NOTICE = 'Your session has expired, please log in';
+
+  function apiBase() {
+    return String(window.EJUNO_API_BASE || window.EJUNO_API || '')
+      .trim()
+      .replace(/\/+$/, '');
+  }
+
+  function rawToken() {
+    var token = String(localStorage.getItem('authToken') || '').trim();
+    if (!token) return '';
+    return token.replace(/^Bearer\s+/i, '');
+  }
+
+  function userRole() {
+    return String(localStorage.getItem('customerRole') || localStorage.getItem('customerType') || '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function sessionKind(role) {
+    if (role === 'guest') return 'guests';
+    if (role === 'vendor') return '';
+    return 'couples';
+  }
+
+  function fallbackClearStoreSession() {
+    AUTH_KEYS.forEach(function (key) {
+      try { localStorage.removeItem(key); } catch (err) {}
+    });
+    try { document.dispatchEvent(new CustomEvent('cdpAuthChanged')); } catch (err) {}
+    if (typeof window.syncCdpRegistryButtonVisibility === 'function') {
+      window.syncCdpRegistryButtonVisibility();
+    }
+    if (typeof window.ejunoCloseHeaderAccountMenus === 'function') {
+      window.ejunoCloseHeaderAccountMenus();
+    }
+    if (typeof window.ejunoSyncHeaderAccount === 'function') {
+      window.ejunoSyncHeaderAccount();
+    }
+  }
+
+  function clearStoreSession() {
+    if (typeof window.ejunoClearStoreSession === 'function') {
+      window.ejunoClearStoreSession();
+      return;
+    }
+    fallbackClearStoreSession();
+  }
+
+  function authHeaders(token, json) {
+    var headers = { Authorization: 'Bearer ' + token };
+    if (json) headers['Content-Type'] = 'application/json';
+    return headers;
+  }
+
+  window.ejunoStoreLogout = function ejunoStoreLogout() {
+    if (window.__ejunoStoreLogoutBusy) return Promise.resolve();
+    window.__ejunoStoreLogoutBusy = true;
+    var token = rawToken();
+    var kind = sessionKind(userRole());
+    var base = apiBase();
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.__ejunoStoreLogoutBusy = false;
+      clearStoreSession();
+    }
+    if (!token || !kind || !base) {
+      finish();
+      return Promise.resolve();
+    }
+    var opts = { method: 'POST', headers: authHeaders(token, kind === 'couples') };
+    if (kind === 'couples') opts.body = JSON.stringify({ scope: 'current' });
+    var timer = setTimeout(finish, 4000);
+    return fetch(base + '/' + kind + '/logout', opts)
+      .catch(function () {})
+      .then(function () {
+        clearTimeout(timer);
+        finish();
+      });
+  };
+
+  function isExpiredPayload(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (String(data.code || '') === 'SESSION_REVOKED') return true;
+    if (data.status === false) {
+      var message = String(data.message || data.error || data.code || '');
+      if (!message) return true;
+      return /invalid|expired|unauthori[sz]ed|please login again/i.test(message);
+    }
+    if (data.expired === true || data.valid === false) return true;
+    var text = String(data.message || data.error || data.code || '');
+    return /invalid or expired token|session (has )?expired|please login again/i.test(text);
+  }
+
+  function showExpiredNotice() {
+    if (typeof window.showNotification === 'function') {
+      window.showNotification(EXPIRED_NOTICE, 'warn');
+      return;
+    }
+    try {
+      var host = document.getElementById('ejuno-toast-host');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'ejuno-toast-host';
+        host.className = 'ejuno-toast-host';
+        host.setAttribute('aria-live', 'polite');
+        document.body.appendChild(host);
+      }
+      var toast = document.createElement('div');
+      toast.className = 'ejuno-toast ejuno-toast--warn';
+      toast.setAttribute('role', 'status');
+      toast.textContent = EXPIRED_NOTICE;
+      host.appendChild(toast);
+      setTimeout(function () { toast.remove(); }, 7000);
+    } catch (err) {}
+  }
+
+  function coupleDashboardUrl() {
+    var header = document.querySelector('[data-header-account][data-url-couple]');
+    var fromHeader = header && header.getAttribute('data-url-couple');
+    return (fromHeader && fromHeader.trim()) || 'https://app.ejuno.io/couple-dashboard';
+  }
+
+  function ensureFallbackLoginPopup() {
+    if (typeof window.showLoginPopups === 'function') return;
+    window.showLoginPopups = function showLoginPopups(requestData) {
+      if (document.querySelector('.ejuno-login-popup')) return;
+      if (typeof hideLoaderFull === 'function') hideLoaderFull();
+      var dashboardUrl = coupleDashboardUrl();
+      var popup = document.createElement('div');
+      popup.className = 'login-popup ejuno-login-popup';
+      popup.setAttribute('role', 'dialog');
+      popup.setAttribute('aria-modal', 'true');
+      popup.innerHTML =
+        '<div class="login-modal"><button type="button" id="closePopup" class="close-btn cdp-modal-close" aria-label="Close">&times;</button>' +
+        '<div class="tabs" role="tablist">' +
+        '<button type="button" class="tab-btn active" data-tab="coupleTab">Couple</button>' +
+        '<button type="button" class="tab-btn" data-tab="guestTab">Guest</button></div>' +
+        ['coupleTab', 'guestTab'].map(function (tab) {
+          return '<div id="' + tab + '" class="tab-content"' + (tab !== 'coupleTab' ? ' style="display:none"' : '') + '>' +
+            '<div class="login-header"><h2>Welcome</h2><p>Login to continue</p></div>' +
+            '<div class="emailSection"><div class="login-email-row">' +
+            '<input type="email" class="loginEmail input" placeholder="Enter your email" autocomplete="email" />' +
+            '<button type="button" class="sendOtpBtn btn">Send OTP</button></div><div class="msg sendMsg"></div>' +
+            (tab === 'coupleTab'
+              ? '<p class="login-signup">Don&apos;t have an account? <a class="login-signup__link" href="' + dashboardUrl + '" data-login-signup>Sign up</a></p>'
+              : '') +
+            '</div><div class="otpSection" style="display:none;"><p class="login-otp-sent">Code sent to <span class="otpEmail"></span></p>' +
+            '<div class="otp-wrapper">' +
+            [1, 2, 3, 4, 5, 6].map(function () {
+              return '<input class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />';
+            }).join('') +
+            '</div><div class="msg otpMsg"></div><div class="resend">Didn\'t receive? <button type="button" class="resendOtpBtn" disabled>Resend in <span class="countdown">30</span>s</button></div>' +
+            '<button type="button" class="verifyOtpBtn btn">Verify</button><div class="msg verifyMsg"></div></div></div>';
+        }).join('') +
+        '</div>';
+      document.body.appendChild(popup);
+      popup.querySelectorAll('[data-login-signup]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          try { sessionStorage.setItem('ejunoReturnAfterSignup', window.location.href); } catch (err) {}
+        });
+      });
+      popup.querySelector('#closePopup').onclick = function () {
+        if (typeof hideLoaderFull === 'function') hideLoaderFull();
+        popup.remove();
+      };
+      popup.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.onclick = function () {
+          popup.querySelectorAll('.tab-btn').forEach(function (item) { item.classList.remove('active'); });
+          popup.querySelectorAll('.tab-content').forEach(function (item) { item.style.display = 'none'; });
+          btn.classList.add('active');
+          popup.querySelector('#' + btn.getAttribute('data-tab')).style.display = 'block';
+        };
+      });
+      popup.querySelectorAll('.tab-content').forEach(function (tab) {
+        var savedEmail = '';
+        var isGuest = tab.id === 'guestTab';
+        var endpoint = apiBase() + (isGuest ? '/guests' : '/couples');
+        var emailSection = tab.querySelector('.emailSection');
+        var otpSection = tab.querySelector('.otpSection');
+        var emailInput = tab.querySelector('.loginEmail');
+        var sendOtpBtn = tab.querySelector('.sendOtpBtn');
+        var verifyOtpBtn = tab.querySelector('.verifyOtpBtn');
+        var resendOtpBtn = tab.querySelector('.resendOtpBtn');
+        var countdown = tab.querySelector('.countdown');
+        var otpEmail = tab.querySelector('.otpEmail');
+        var otpInputs = tab.querySelectorAll('.otp-input');
+        var sendMsg = tab.querySelector('.sendMsg');
+        var verifyMsg = tab.querySelector('.verifyMsg');
+        function setMsg(el, type, text) {
+          el.style.display = 'block';
+          el.className = 'msg ' + type;
+          el.textContent = text;
+        }
+        function startTimer() {
+          var time = 30;
+          resendOtpBtn.disabled = true;
+          countdown.textContent = time;
+          var timer = setInterval(function () {
+            time -= 1;
+            countdown.textContent = time;
+            if (time <= 0) {
+              clearInterval(timer);
+              resendOtpBtn.disabled = false;
+            }
+          }, 1000);
+        }
+        sendOtpBtn.onclick = function () {
+          var email = emailInput.value.trim();
+          sendMsg.style.display = 'none';
+          if (!email) return setMsg(sendMsg, 'error', 'Please enter email');
+          savedEmail = email;
+          fetch(endpoint + '/send-login-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contactEmail: email })
+          }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.status) return setMsg(sendMsg, 'error', data.message || 'Failed to send OTP');
+            setMsg(sendMsg, 'success', 'OTP sent successfully');
+            emailSection.style.display = 'none';
+            otpSection.style.display = 'block';
+            otpEmail.textContent = email;
+            otpInputs.forEach(function (input) { input.value = ''; });
+            otpInputs[0].focus();
+            startTimer();
+          }).catch(function () {
+            setMsg(sendMsg, 'error', 'Network error');
+          });
+        };
+        resendOtpBtn.onclick = function () { sendOtpBtn.click(); };
+        verifyOtpBtn.onclick = function () {
+          var otp = Array.prototype.map.call(otpInputs, function (input) { return input.value; }).join('');
+          verifyMsg.style.display = 'none';
+          if (otp.length !== 6) return setMsg(verifyMsg, 'error', 'Enter 6-digit OTP');
+          fetch(endpoint + '/verify-login-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contactEmail: savedEmail, otp: otp })
+          }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data.status) {
+              otpInputs.forEach(function (input) { input.value = ''; });
+              otpInputs[0].focus();
+              return setMsg(verifyMsg, 'error', 'Invalid OTP');
+            }
+            setMsg(verifyMsg, 'success', 'Login successful');
+            if (typeof window.persistCdpLoginSession === 'function') {
+              window.persistCdpLoginSession(data, isGuest ? 'guest' : 'couple');
+            }
+            setTimeout(function () {
+              popup.remove();
+              if (typeof requestData === 'function') requestData();
+            }, 1200);
+          }).catch(function () {
+            setMsg(verifyMsg, 'error', 'Network error');
+          });
+        };
+        otpInputs.forEach(function (input, index) {
+          input.oninput = function () {
+            input.value = input.value.replace(/\D/g, '');
+            if (input.value && index < 5) otpInputs[index + 1].focus();
+          };
+        });
+      });
+    };
+  }
+
+  function openLoginPopup() {
+    ensureFallbackLoginPopup();
+    var attempts = 0;
+    function tryOpen() {
+      if (document.querySelector('.ejuno-login-popup')) return;
+      if (typeof window.showLoginPopups === 'function') {
+        window.showLoginPopups(null);
+        return;
+      }
+      attempts += 1;
+      if (attempts < 20) setTimeout(tryOpen, 100);
+    }
+    tryOpen();
+  }
+  window.ejunoOpenStoreLoginPopup = openLoginPopup;
+
+  function handleExpiredSession(message) {
+    if (typeof window.ejunoHandleSessionRevoked === 'function') {
+      window.ejunoHandleSessionRevoked(message || EXPIRED_NOTICE);
+      return;
+    }
+    clearStoreSession();
+    showExpiredNotice();
+    openLoginPopup();
+  }
+
+  function checkSession() {
+    if (window.__ejunoSessionSyncRan) return;
+    window.__ejunoSessionSyncRan = true;
+    var token = rawToken();
+    if (!token) return;
+    var kind = sessionKind(userRole());
+    if (!kind) return;
+    var base = apiBase();
+    if (!base) return;
+    fetch(base + '/' + kind + '/session', {
+      method: 'GET',
+      headers: authHeaders(token, false)
+    }).then(function (res) {
+      if (res.status >= 500) return null;
+      if (res.status === 401 || res.status === 403) {
+        return res.json().then(function (data) {
+          handleExpiredSession(data && (data.message || data.error));
+        }).catch(function () {
+          handleExpiredSession();
+        });
+      }
+      var contentType = res.headers.get('content-type') || '';
+      if (contentType.indexOf('json') === -1) return null;
+      return res.json().then(function (data) {
+        if (isExpiredPayload(data)) handleExpiredSession(data && (data.message || data.error));
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+
+  function start() {
+    setTimeout(checkSession, 0);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
+</script>

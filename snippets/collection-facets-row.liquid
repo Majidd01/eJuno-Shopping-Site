@@ -14,6 +14,8 @@
       endif
     endfor
   %}
+  {%- comment -%} Trello 923: hardcoded Region filter (venue / service collections). {%- endcomment -%}
+  {% render 'ejuno-region-pill' %}
   {% for filter in collection.filters %}
     {% liquid
       assign skip_availability = false

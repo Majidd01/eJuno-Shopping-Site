@@ -1,27 +1,79 @@
+{%- comment -%}
+  All Services hub (page handle all-services via ejuno-page-router).
+  Trello 971: category capsules always visible; each links to its collection.
+{%- endcomment -%}
+{% assign service_categories = "gastronomy-bar|Gastronomy & Bar|Catering, mixology, bar services, and gourmet experiences for your event.|ejuno-photo-20.jpg;design-artistry|Design & Artistry|Floral design, decor, staging, and creative wedding artistry.|ejuno-hero-1-7-d1440.jpg;photo-film|Photo & Film|Professional photography and videography to capture every moment.|ejuno-cat-photo-film.jpg;entertainment-1|Entertainment|Live bands, DJs, performers, and interactive entertainment.|ejuno-client-entertainment.jpg;enhancements|Enhancements|Special effects, lighting, staging, and unique wedding enhancements.|ejuno-hero-1-5-d1440.jpg;beauty-fashion|Beauty & Fashion|Makeup, hairstyling, bridal styling, and fashion services.|ejuno-hero-1-1-d1440.jpg;transport|Transport|Boat, helicopter and airport transfers, chauffeurs, coaches and car rental.|ejuno-hero-1-3-d1440.jpg" | split: ";" %}
 <section class="section ejuno-services-hub">
   <div class="container">
     <header class="ejuno-services-hub__head">
-      <div class="eyebrow">Services</div>
-      <h1 class="ejuno-services-hub__title">Wedding Services</h1>
+      <div class="eyebrow ejuno-services-hub__kicker">Wedding Services</div>
+      <h1 class="ejuno-services-hub__title">Every detail of your Italian wedding</h1>
       <p class="ejuno-services-hub__subtitle">Planners, photographers, florists, chefs and musicians who know Italy.</p>
+      <nav class="ejuno-cat-pills" aria-label="Service categories">
+        <a href="{{ page.url }}#ejuno-services-grid" class="is-active">All services</a>
+        {% for item in service_categories %}
+          {% assign parts = item | split: "|" %}
+          {%- assign pill_h = parts[0] -%}
+          {%- if pill_h == 'entertainment-1' and collections['entertainment-1'].id == blank -%}
+            {%- assign pill_h = 'entertainment' -%}
+          {%- endif -%}
+          {%- capture pill_url -%}
+            {%- if collections[pill_h].id != blank -%}
+              {{ routes.collections_url }}/{{ pill_h }}
+            {%- else -%}
+              {{ routes.search_url }}?q={{ pill_h }}&type=product
+            {%- endif -%}
+          {%- endcapture -%}
+          <a href="{{ pill_url | strip }}">{{ parts[1] }}</a>
+        {% endfor %}
+      </nav>
     </header>
-    <div class="ejuno-services-hub__grid">
-      {% assign service_categories = "gastronomy-bar|Gastronomy & Bar|Catering, mixology, bar services, and gourmet experiences for your event.|ejuno-photo-03.jpg;design-artistry|Design & Artistry|Floral design, decor, staging, and creative wedding artistry.|ejuno-photo-04.jpg;photo-film|Photo & Film|Professional photography and videography to capture every moment.|ejuno-photo-05.jpg;entertainment-1|Entertainment|Live bands, DJs, performers, and interactive entertainment.|ejuno-client-entertainment.jpg;enhancements|Enhancements|Special effects, lighting, staging, and unique wedding enhancements.|ejuno-cat-enhancements.jpg;beauty-fashion|Beauty & Fashion|Makeup, hairstyling, bridal styling, and fashion services.|ejuno-photo-08.jpg;transport|Transport|Boat, helicopter and airport transfers, chauffeurs, coaches and car rental.|ejuno-photo-07.jpg" | split: ";" %}
+    <div id="ejuno-services-grid" class="ejuno-services-hub__grid">
       {% for item in service_categories %}
         {% assign parts = item | split: "|" %}
-        {%- assign svc_h = parts[0] -%}{%- if svc_h == 'entertainment-1' and collections['entertainment-1'].id == blank -%}{%- assign svc_h = 'entertainment' -%}{%- endif -%}
+        {%- assign svc_h = parts[0] -%}
+        {%- if svc_h == 'entertainment-1' and collections['entertainment-1'].id == blank -%}
+          {%- assign svc_h = 'entertainment' -%}
+        {%- endif -%}
         {%- comment -%} Trello 717: a category without its collection yet (Transport) links to a search, not a 404. {%- endcomment -%}
-        {%- capture svc_url -%}{%- if collections[svc_h].id != blank -%}{{ routes.collections_url }}/{{ svc_h }}{%- else -%}{{ routes.search_url }}?q={{ svc_h }}&type=product{%- endif -%}{%- endcapture -%}
-        <a href="{{ svc_url }}" class="ejuno-services-hub__card">
+        {%- capture svc_url -%}
+          {%- if collections[svc_h].id != blank -%}
+            {{ routes.collections_url }}/{{ svc_h }}
+          {%- else -%}
+            {{ routes.search_url }}?q={{ svc_h }}&type=product
+          {%- endif -%}
+        {%- endcapture -%}
+        <a href="{{ svc_url | strip }}" id="svc-{{ svc_h | handle }}" class="ejuno-services-hub__card" data-svc="{{ svc_h }}">
           <div class="ejuno-services-hub__media">
-            <img src="{{ parts[3] | asset_url }}" alt="{{ parts[1] | escape }}" width="899" height="600" loading="lazy">
+            {%- if svc_h == 'gastronomy-bar' -%}
+              <img
+                src="{{ 'ejuno-photo-20.jpg' | asset_url }}"
+                srcset="{{ 'ejuno-photo-20.jpg' | asset_url }} 1456w"
+                sizes="(min-width: 1100px) 33vw, (min-width: 640px) 50vw, 100vw"
+                alt="{{ parts[1] | escape }}"
+                width="1456"
+                height="816"
+                loading="lazy"
+              >
+            {%- else -%}
+              <img src="{{ parts[3] | asset_url }}" alt="{{ parts[1] | escape }}" width="900" height="600" loading="lazy">
+            {%- endif -%}
           </div>
           <div class="ejuno-services-hub__body">
             <h2 class="ejuno-services-hub__card-title">{{ parts[1] }}</h2>
             <p class="ejuno-services-hub__card-desc">{{ parts[2] }}</p>
+            <span class="ejuno-services-hub__explore">Explore</span>
           </div>
         </a>
       {% endfor %}
+    </div>
+  </div>
+  {%- comment -%} Trello 973: professional CTA band (same as services-categories section). {%- endcomment -%}
+  <div class="ejuno-services-hub__cta">
+    <div class="ejuno-services-hub__cta-inner">
+      <div class="ejuno-services-hub__cta-kicker">For professionals</div>
+      <h2>Are you a wedding professional in Italy?</h2>
+      <a class="btn primary ejuno-services-hub__cta-btn" href="/pages/vendor">List your service</a>
     </div>
   </div>
 </section>

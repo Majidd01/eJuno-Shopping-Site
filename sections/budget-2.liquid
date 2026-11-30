@@ -1,5 +1,55 @@
-{%- comment -%} Card 725: euro label for the budget donut (ejuno.css untouched) {%- endcomment -%}<style>.donut:after{content:"\20AC 48k"}</style>
-<section class="section tight"><div class="container"><div class="budget-shell"><div class="budget-card"><div class="eyebrow">{{ section.settings.eyebrow }}</div><div class="donut"></div><div style="text-align:center;color:var(--muted)">Allocated across venue, food, styling, media and remaining categories.</div></div><div class="budget-card"><div class="eyebrow">Category view</div><div class="bars"><div class="bar"><div class="bar-label"><span>Venue</span><strong>€19,500</strong></div><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div></div><div class="bar"><div class="bar-label"><span>Food & drink</span><strong>€11,200</strong></div><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div></div><div class="bar"><div class="bar-label"><span>Styling</span><strong>€5,300</strong></div><div class="bar-track"><div class="bar-fill" style="width:38%"></div></div></div><div class="bar"><div class="bar-label"><span>Photography</span><strong>€4,900</strong></div><div class="bar-track"><div class="bar-fill" style="width:34%"></div></div></div></div><div style="margin-top:22px"><a class="btn primary" href="https://ejuno-staging.web.app/couple-dashboard">Open Budget Planner</a></div></div></div></div></section>
+{%- comment -%} Trello 812 / t685u: couple budget page laid out like the couple dashboard Budget Tools page (no Export data / Add budget plan).
+  Data: ejuno-planning-pages.js (store API from ejuno-backend-config). Render: ejuno-budget-tools.js. Styles: ejuno-budget-tools.css. Do not edit ejuno.css. {%- endcomment -%}
+{% render 'ejuno-planning-pages' %}
+{{ 'ejuno-budget-tools.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-budget-tools.js' | asset_url }}" defer></script>
+<section class="ej-bt-wrap" data-ej-bt-wrap data-ej-plan="budget">
+  <div class="ej-bt" data-ej-plan-root data-ej-plan="budget">
+    <header class="ej-bt-head">
+      <h1>{{ section.settings.heading | default: 'Budget Tools' }}</h1>
+      <p>{{ section.settings.subheading | default: "See what you've planned, booked and spent." }}</p>
+    </header>
+    <div class="ej-plan-status" data-ej-plan-status hidden></div>
+    <div data-ej-plan-body data-ej-bt hidden>
+      <div class="ej-bt-chips" data-ej-bt-chips role="group" aria-label="Budget view" hidden></div>
+      <div class="ej-bt-grid ej-bt-grid--3" style="margin-top:16px">
+        <article class="ej-bt-card ej-bt-card--rose">
+          <h3>Estimated Budget</h3>
+          <h2 data-ej-bt-est></h2>
+          <div class="ej-bt-progress" aria-hidden="true"><i data-ej-bt-progress></i></div>
+          <div class="ej-bt-select"><select data-ej-bt-range disabled aria-label="Estimated budget range (change it in Budget Tools on your couple dashboard)"></select></div>
+        </article>
+        <article class="ej-bt-card ej-bt-card--rose">
+          <h3>Amount spent</h3>
+          <h2 data-ej-bt-spent></h2>
+          <p class="ej-bt-muted" data-ej-bt-spent-cap></p>
+        </article>
+        <article class="ej-bt-card ej-bt-card--rose">
+          <h3 data-ej-bt-third-title>Committed budget</h3>
+          <h2 data-ej-bt-third></h2>
+          <p class="ej-bt-muted" data-ej-bt-third-cap></p>
+        </article>
+      </div>
+      <div class="ej-bt-grid ej-bt-grid--2">
+        <article class="ej-bt-card">
+          <h3>Expense mix</h3>
+          <div class="ej-bt-mix">
+            <div class="ej-bt-mix-chart"><div class="ej-bt-ring" data-ej-bt-ring aria-hidden="true"></div><strong class="ej-bt-ring-label" data-ej-bt-ring-label></strong></div>
+            <div class="ej-bt-mix-list" data-ej-bt-mix-list></div>
+          </div>
+        </article>
+      </div>
+      <article class="ej-bt-card ej-bt-table-card">
+        <div class="ej-bt-table-head">
+          <div><h3 data-ej-bt-cat-title></h3><p class="ej-bt-total" data-ej-bt-cat-total></p></div>
+          <a class="ej-bt-btn" data-ej-bt-dash href="https://ejuno-staging.web.app/couple-dashboard/budget">Add new expense</a>
+        </div>
+        <div class="ej-bt-scroll" data-ej-bt-table></div>
+        <div class="ej-bt-foot" data-ej-bt-foot hidden><button type="button" class="ej-bt-more" data-ej-bt-more>Load More</button></div>
+      </article>
+    </div>
+  </div>
+</section>
 
 {% schema %}
 {
@@ -11,7 +61,19 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "Overall budget"
+      "default": "Budget overview"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Budget Tools"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "See what you've planned, booked and spent."
     }
   ],
   "presets": [

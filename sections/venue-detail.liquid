@@ -234,7 +234,12 @@
                 {% endif %}
               {% endfor %}
             {% elsif product.tags.size > 0 %}
-              {% for tag in product.tags limit: 6 %}
+              {%- comment -%} Trello 920: High / Low Season tags are skipped before the 6 limit, so the next tag takes the slot. {%- endcomment -%}
+              {%- assign ej_fact_n = 0 -%}
+              {% for tag in product.tags %}
+                {%- assign ej_sl = tag | downcase | replace: '_', ' ' | replace: '-', ' ' | strip -%}{%- if ej_sl == 'high season' or ej_sl == 'low season' -%}{%- continue -%}{%- endif -%}
+                {%- if ej_fact_n >= 6 -%}{%- break -%}{%- endif -%}
+                {%- assign ej_fact_n = ej_fact_n | plus: 1 -%}
                 {% render 'ejuno-pdp-fact', label: 'Detail', value: tag %}
               {% endfor %}
             {% endif %}
@@ -242,11 +247,14 @@
         </div>
 
         <div id="ejuno-highlights-mount"></div>
+        <div id="ejuno-dwelling-mount" class="ejuno-dwelling-mount"></div>
+        {%- comment -%} Trello 874 (t645u): package cards in the left column; no package selected by default. {%- endcomment -%}
+        {% render 'ejuno-pdp-packages' %}
+        {% render 'ejuno-pdp-listing-details' %}
+        {%- comment -%} Trello 862: Add-ons sit below the listing details (About, Venue details, rules, T&C, cancellation). {%- endcomment -%}
         <div id="ejuno-addons-mount" class="ejuno-addons-mount productView-container"></div>
         <div id="cdp-addons-validation-message" class="cdp-section-validation" aria-live="polite"></div>
         <div id="cdp-venue-validation-message" class="cdp-section-validation" aria-live="polite"></div>
-        <div id="ejuno-dwelling-mount" class="ejuno-dwelling-mount"></div>
-        {% render 'ejuno-pdp-listing-details' %}
         {%- comment -%} Card 716: reviews block, filled by ejuno-product-booking-scripts from the backend publishedReviews; stays hidden when there are none. {%- endcomment -%}
         <section id="ejuno-pdp-reviews" class="ejuno-pdp-reviews" aria-labelledby="ejuno-pdp-reviews-title" hidden>
           <div class="ejuno-pdp-reviews__head">
@@ -308,32 +316,7 @@
         <h3 class="ejuno-pdp-commerce-ui" data-ejuno-commerce-card-title hidden>{{ section.settings.catalog_card_heading }}</h3>
 
         <div class="ejuno-pdp-booking-ui">
-          <div class="ejuno-booking-package-field">
-            {% if product.variants.size > 1 %}
-              <label class="ejuno-booking-field__label" for="ejuno-variant-select">Package</label>
-              <div class="ejuno-booking-select-wrap">
-                <select id="ejuno-variant-select" class="ejuno-booking-select" name="id">
-                  {% for variant in product.variants %}
-                    <option
-                      value="{{ variant.id }}"
-                      {% if variant.id == current_variant.id %}selected{% endif %}
-                      {% unless variant.available %}disabled{% endunless %}
-                    >
-                      {{ variant.title }} — {% render 'ejuno-money', cents: variant.price %}
-                    </option>
-                  {% endfor %}
-                </select>
-              </div>
-            {% else %}
-              <span class="ejuno-booking-field__label">Package</span>
-              <div class="ejuno-booking-select-wrap ejuno-booking-select-wrap--static" aria-hidden="true">
-                <span class="ejuno-booking-select-display">
-                  {{ current_variant.title }} — {% render 'ejuno-money', cents: current_variant.price %}
-                </span>
-              </div>
-            {% endif %}
-          </div>
-
+          {%- comment -%} Trello 874 (t645u): Packages moved to the left content column (snippets/ejuno-pdp-packages.liquid). {%- endcomment -%}
           <button
             type="button"
             class="field ejuno-booking-field"
@@ -345,16 +328,12 @@
             <span class="ejuno-booking-field__value">{{ ejuno_date_placeholder }}</span>
           </button>
 
-          {% unless ejuno_service_pdp or ejuno_catalog_pdp %}
-            <div class="field ejuno-booking-field ejuno-booking-field--static ejuno-booking-field--guests">
-              <span class="ejuno-booking-field__label">{{ section.settings.field_guests }}</span>
-              <span class="ejuno-booking-field__value" id="ejuno-guest-capacity-hint">From selected package</span>
-            </div>
-          {% endunless %}
+          {%- comment -%} t635u (2026-11-17): Guest estimate display removed from the booking card (display-only; not used in the request payload). {%- endcomment -%}
 
           <button type="button" class="btn primary ejuno-booking-submit" data-ejuno-request-booking style="width:100%;margin-top:10px">
             {{ ejuno_booking_cta_label }}
           </button>
+
           {% if ejuno_service_pdp %}
             <button
               type="button"
@@ -385,11 +364,14 @@
                         data-available="{% if variant.available %}true{% else %}false{% endif %}"
                         {% if variant.id == current_variant.id %}selected{% endif %}
                       >
-                        {{ variant.title }} — {% render 'ejuno-money', cents: variant.price %}{% unless variant.available %} (Sold out){% endunless %}
+                        {% render 'ejuno-cap-first', name: variant.title %} — {% render 'ejuno-money', cents: variant.price %}{% unless variant.available %} (Sold out){% endunless %}
                       </option>
                     {% endfor %}
                   </select>
                 </div>
+                {%- comment -%} Trello 926: shop products start with no option chosen (see ejuno-no-default-926.js). {%- endcomment -%}
+                <p class="ejuno-926-msg" data-ej926-msg hidden role="alert">Please select an option.</p>
+                <script src="{{ 'ejuno-no-default-926.js' | asset_url }}" defer></script>
               </div>
             {% else %}
               <p class="ejuno-booking-price ejuno-commerce-price">{% render 'ejuno-money', cents: current_variant.price %}</p>
@@ -482,19 +464,28 @@
 <script src="{{ 'ejuno-highlight-icons.js' | asset_url }}"></script>
 <script src="{{ 'ejuno-pdp-fact-icons.js' | asset_url }}"></script>
 {% render 'ejuno-product-booking-scripts' %}
+<script src="{{ 'ejuno-822-bundle-price.js' | asset_url }}"></script>
+<script src="{{ 'ejuno-818-flow-reorder.js' | asset_url }}"></script>
 <script src="{{ 'cdp-addons-core.js' | asset_url }}" defer></script>
 <script src="{{ 'cdp-addon-gallery.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-pdp-media.js' | asset_url }}" defer></script>
 {{ 'ejuno-product-booking-theme.css' | asset_url | stylesheet_tag }}
 {{ 'ejuno-standalone-addon.css' | asset_url | stylesheet_tag }}
 {{ 'ejuno-pdp-guide.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-package-switch.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-product-booking-v5.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-service-registry.js' | asset_url }}" defer></script>
-{%- comment -%} Trello 922: multi-day booking for services + non-stay venues. {%- endcomment -%}
+<script src="{{ 'ejuno-registry-package-fixes.js' | asset_url }}" defer></script>
+{%- comment -%} t654u Flexible Days: variant stay rules from Shopify metafields (fallback; API variant values win). {%- endcomment -%}
 <script type="application/json" id="ejuno-package-stay-rules">{ {%- for v in product.variants -%}"{{ v.id }}":{"minimumStayDays":{% if v.metafields.custom.minimum_stay_days.value != blank %}{{ v.metafields.custom.minimum_stay_days.value | json }}{% else %}null{% endif %},"flexibleDays":{% if v.metafields.custom.flexible_days.value == false %}false{% elsif v.metafields.custom.flexible_days.value == true %}true{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%} }</script>
 <script src="{{ 'ejuno-flexible-days.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-multiday-922.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-min-stay.js' | asset_url }}" defer></script>
+<script type="application/json" id="ejuno-variant-prices">{ {%- for v in product.variants -%}"{{ v.id }}":{% if v.price > 0 %}{{ v.price | money_without_trailing_zeros | strip | json }}{% else %}null{% endif %}{% unless forloop.last %},{% endunless %}{%- endfor -%} }</script>
+<script src="{{ 'ejuno-package-details-clamp.js' | asset_url }}" defer></script>
+{{ 'ejuno-addon-card-fix.css' | asset_url | stylesheet_tag }}
+{{ 'ejuno-pdp-typography.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ejuno-package-loader.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-pdp-guide.js' | asset_url }}" defer></script>
 
 {% stylesheet %}

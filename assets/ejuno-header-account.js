@@ -165,21 +165,32 @@
     });
   }
 
+  function clearStoreSession() {
+    AUTH_KEYS.forEach(function (key) {
+      localStorage.removeItem(key);
+    });
+    try {
+      document.dispatchEvent(new CustomEvent('cdpAuthChanged'));
+    } catch (err) {}
+    if (typeof window.syncCdpRegistryButtonVisibility === 'function') {
+      window.syncCdpRegistryButtonVisibility();
+    }
+    closeAllAccountMenus();
+    syncAccountMenus();
+  }
+
+  window.ejunoClearStoreSession = clearStoreSession;
+
   function initSignOut() {
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-header-account-signout], [data-mobile-account-signout]');
       if (!btn) return;
-      AUTH_KEYS.forEach(function (key) {
-        localStorage.removeItem(key);
-      });
-      try {
-        document.dispatchEvent(new CustomEvent('cdpAuthChanged'));
-      } catch (err) {}
-      if (typeof window.syncCdpRegistryButtonVisibility === 'function') {
-        window.syncCdpRegistryButtonVisibility();
+      e.preventDefault();
+      if (typeof window.ejunoStoreLogout === 'function') {
+        window.ejunoStoreLogout();
+        return;
       }
-      closeAllAccountMenus();
-      syncAccountMenus();
+      clearStoreSession();
     });
   }
 

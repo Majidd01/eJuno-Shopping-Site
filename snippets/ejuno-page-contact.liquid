@@ -13,7 +13,7 @@
     <div class="field"><label class="visually-hidden" for="ContactFirstName">First name</label><input id="ContactFirstName" type="text" name="contact[first_name]" placeholder="First name" required></div>
     <div class="field"><label class="visually-hidden" for="ContactLastName">Last name</label><input id="ContactLastName" type="text" name="contact[last_name]" placeholder="Last name"></div>
     <div class="field"><label class="visually-hidden" for="ContactEmail">Email</label><input id="ContactEmail" type="email" name="contact[email]" placeholder="Email" required autocomplete="email"></div>
-    <div class="field"><label class="visually-hidden" for="ContactType">Enquiry type</label><select id="ContactType" name="contact[enquiry_type]"><option>I'm planning a wedding</option><option>I'm a vendor</option><option>General enquiry</option></select></div>
+    <div class="field"><label class="visually-hidden" for="ContactType">Enquiry type</label><select id="ContactType" name="contact[enquiry_type]" required><option value="" disabled selected>Select enquiry type</option><option>I'm planning a wedding</option><option>I'm a vendor</option><option>General enquiry</option></select></div>
     <div class="field" style="grid-column:1/-1"><label class="visually-hidden" for="ContactBody">Message</label><textarea id="ContactBody" name="contact[body]" placeholder="Tell us what you need" required></textarea></div>
   </div>
   <div style="margin-top:16px"><button class="btn primary" type="submit">Send Enquiry</button></div>

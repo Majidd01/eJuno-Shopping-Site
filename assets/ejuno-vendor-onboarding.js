@@ -207,6 +207,19 @@
           'Phone must be between 7 and 15 digits';
         hasError = true;
       }
+      // Trello 926: the country code has no default any more, so it must be picked.
+      if (!countryCode) {
+        var ccWrap = document.querySelector('.ejuno-cc-flag');
+        if (ccWrap) ccWrap.classList.add('is-invalid');
+        var phoneErr = document.getElementById('phone-error');
+        showFieldError('phone', 'phone-error');
+        if (phoneErr) {
+          phoneErr.textContent = (!phone || phone.length < 7 || phone.length > 15)
+            ? 'Select a country code. Phone must be between 7 and 15 digits'
+            : 'Select a country code';
+        }
+        hasError = true;
+      }
       if (!vendorType) {
         showFieldError('vendor-type', 'vendor-type-error');
         hasError = true;

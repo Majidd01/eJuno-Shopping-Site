@@ -17,7 +17,9 @@
         "lead": "Start with the roadmap: shape the day, organise people and budget, then share with guests. When you are ready, open the tool that matches what you need to do next.",
         "layout_class": "plan-intro",
         "image_fallback": "ejuno-794c-3-6.jpg",
-        "image_alt": "A set wedding table by the lake"
+        "image_alt": "A set wedding table by the lake",
+        "button_label": "Start Planning",
+        "button_url": "https://ejuno-staging.web.app/couple-dashboard"
       }
     },
     "tools": {
