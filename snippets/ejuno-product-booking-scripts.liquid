@@ -2694,7 +2694,7 @@ if (reservedDates.includes(dateString) || isOliversBlocked || isPreReserved) {
 dayElement.classList.add('reserved');
 }
 } else {
-dayElement.addEventListener('click', function () { toggleDateSelection(dayElement, dateString); });
+dayElement.addEventListener('click', function () { if (window.ejunoStayDayClick && window.ejunoStayDayClick(dayElement, dateString, toggleDateSelection)) return; toggleDateSelection(dayElement, dateString); });
 }
 targetCalendar.appendChild(dayElement);
 }
