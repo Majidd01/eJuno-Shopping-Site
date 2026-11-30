@@ -490,6 +490,11 @@
 {{ 'ejuno-pdp-guide.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'ejuno-product-booking-v5.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-service-registry.js' | asset_url }}" defer></script>
+{%- comment -%} Trello 922: multi-day booking for services + non-stay venues. {%- endcomment -%}
+<script type="application/json" id="ejuno-package-stay-rules">{ {%- for v in product.variants -%}"{{ v.id }}":{"minimumStayDays":{% if v.metafields.custom.minimum_stay_days.value != blank %}{{ v.metafields.custom.minimum_stay_days.value | json }}{% else %}null{% endif %},"flexibleDays":{% if v.metafields.custom.flexible_days.value == false %}false{% elsif v.metafields.custom.flexible_days.value == true %}true{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%} }</script>
+<script src="{{ 'ejuno-flexible-days.js' | asset_url }}" defer></script>
+<script src="{{ 'ejuno-multiday-922.js' | asset_url }}" defer></script>
+<script src="{{ 'ejuno-min-stay.js' | asset_url }}" defer></script>
 <script src="{{ 'ejuno-pdp-guide.js' | asset_url }}" defer></script>
 
 {% stylesheet %}
