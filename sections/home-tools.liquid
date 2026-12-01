@@ -5,7 +5,7 @@
       {%- if section.settings.photo != blank -%}
         {{ section.settings.photo | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '600, 900, 1200', sizes: '(min-width: 990px) 45vw, 100vw', alt: section.settings.photo.alt | default: section.settings.heading }}
       {%- else -%}
-        <img src="{{ 'ejuno-photo-01.jpg' | asset_url }}" alt="" loading="lazy" width="1122" height="1402">
+        <img src="{{ 'ejuno-photo-01.jpg' | asset_url }}" alt="{{ section.settings.heading | default: 'Couple planning a destination wedding in Italy with eJuno tools' | escape }}" loading="lazy" width="1122" height="1402">
       {%- endif -%}
     </div>
     <div class="tools-list-col">

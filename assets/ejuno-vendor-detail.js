@@ -109,7 +109,11 @@
     if (!vendorId) {
       hideLoaderNow();
       if (content) content.setAttribute('hidden', '');
-      if (missing) missing.removeAttribute('hidden');
+      if (missing) {
+        missing.removeAttribute('hidden');
+        missing.innerHTML =
+          '<p class="ejuno-vd__empty">Missing vendor id. Choose a vendor from the <a href="/pages/vendor-marketplace">marketplace</a>.</p>';
+      }
       return;
     }
 
@@ -141,6 +145,18 @@
     function showContent() {
       if (content) content.removeAttribute('hidden');
       if (missing) missing.setAttribute('hidden', '');
+    }
+
+    function showVendorNotFound(message) {
+      hideLoaderNow();
+      if (content) content.setAttribute('hidden', '');
+      if (missing) {
+        missing.removeAttribute('hidden');
+        missing.innerHTML =
+          '<p class="ejuno-vd__empty ejuno-vd__empty--not-found">' +
+          escapeHtml(message || 'Vendor not found') +
+          '. <a href="/pages/vendor-marketplace">Back to marketplace</a></p>';
+      }
     }
 
     function checkDone() {
@@ -243,7 +259,8 @@
     function renderAside(data) {
       if (!aside) return;
       var person = data.name && data.name !== (data.companyName || data.businessName) ? data.name : '';
-      var avatar = data.profilePhoto || '';
+      var bizImages = normalizeBusinessImages(data);
+      var asideImg = pickHeroImage(data, bizImages);
       var links = [];
       if (data.companyWebsite) {
         links.push({ label: 'Website', href: absUrl(data.companyWebsite) });
@@ -262,10 +279,12 @@
 
       aside.innerHTML =
         '<div class="ejuno-vd__card">' +
-        (avatar
+        (asideImg
           ? '<div class="ejuno-vd__card-media"><img src="' +
-            escapeHtml(avatar) +
-            '" alt="" loading="lazy"></div>'
+            escapeHtml(asideImg) +
+            '" alt="' +
+            escapeHtml(data.companyName || data.name || 'Vendor') +
+            '" loading="lazy"></div>'
           : '') +
         '<div class="ejuno-vd__card-body">' +
         (person ? '<p class="ejuno-vd__person">' + escapeHtml(person) + '</p>' : '') +
@@ -473,13 +492,16 @@
 
     fetch(vendorUrl)
       .then(function (res) {
-        if (!res.ok) throw new Error('Vendor HTTP ' + res.status);
+        if (!res.ok) throw new Error('NOT_FOUND');
         return res.json();
       })
       .then(function (payload) {
+        if (payload && payload.status === false) {
+          throw new Error('NOT_FOUND');
+        }
         var data = payload && (payload.data || payload.vendor);
         if (!data && payload && payload._id) data = payload;
-        if (!data) throw new Error('No vendor');
+        if (!data || !data._id) throw new Error('NOT_FOUND');
 
         var title = data.companyName || data.businessName || data.name || 'Vendor';
         document.title = title + ' · eJuno';
@@ -508,14 +530,20 @@
         vendorLoaded = true;
         checkDone();
       })
-      .catch(function () {
-        if (identity) {
+      .catch(function (err) {
+        var notFound = err && err.message === 'NOT_FOUND';
+        if (notFound) {
+          showVendorNotFound('Vendor not found');
+        } else if (identity) {
           identity.innerHTML =
             '<p class="ejuno-vd__empty">Unable to load this vendor. <a href="/pages/vendor-marketplace">Back to marketplace</a></p>';
+          vendorLoaded = true;
+          productsLoaded = true;
+          checkDone();
+          return;
         }
         vendorLoaded = true;
         productsLoaded = true;
-        checkDone();
       });
 
     fetch(productsUrl)

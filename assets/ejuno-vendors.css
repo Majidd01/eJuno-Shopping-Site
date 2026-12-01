@@ -213,10 +213,71 @@
   margin-top: 8px;
 }
 
-.ejuno-vendor-grid .tag {
+.ejuno-vendor-grid .tag,
+.ejuno-vendor-marketplace .result-card .tagline .tag {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 11px;
+  border-radius: 999px !important;
+}
+
+/* Trello 977: full-bleed card image + optional secondary strip for multi-image vendors */
+.ejuno-vendor-marketplace .result-card__media {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ejuno-vendor-marketplace .result-card__img,
+.ejuno-vendor-marketplace .result-card > img {
+  display: block;
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  object-position: center;
+  margin: 0;
+}
+
+.ejuno-vendor-marketplace .result-card__media--multi .result-card__img {
+  height: 220px;
+}
+
+.ejuno-vendor-marketplace .result-card__media-strip {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.ejuno-vendor-marketplace .result-card__media-thumb {
+  flex: 1 1 0;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  background: #ddd6cd;
+}
+
+.ejuno-vendor-marketplace .result-card__media-thumb img {
+  width: 100%;
+  height: 64px;
+  object-fit: cover;
+  display: block;
+}
+
+.ejuno-vendor-marketplace .result-card__media-more {
+  flex: 0 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #5c534c;
+  background: #efe8df;
 }
 
 .ejuno-vendor-grid .result-card.is-filtered-out {

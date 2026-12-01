@@ -22,6 +22,14 @@
 
 .ejuno-vd__missing {
   padding: 64px 0;
+  text-align: center;
+}
+
+.ejuno-vd__empty--not-found {
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--ej-vd-ink);
 }
 
 .ejuno-vd__empty {
@@ -67,18 +75,23 @@
   display: block;
 }
 
-/* Mosaic gallery (2+ business images) */
+/* Mosaic gallery (2+ business images) — edge-to-edge like hero */
 .ejuno-vd__gallery-wrap {
-  max-width: var(--max, 1200px);
-  margin: 8px auto 0;
-  padding: 0 var(--gutter, 18px);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 .ejuno-vd__gallery {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   grid-template-rows: 210px 210px;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
 }
 
 .ejuno-vd__gallery-item {
@@ -227,8 +240,9 @@
 
 .ejuno-vd__card-media img {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 

@@ -29,31 +29,17 @@
   {%- endif -%}
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f6f1eb">
-  <link rel="canonical" href="{{ canonical_url }}">
-  <title>
-    {%- liquid
-      assign ej_title = page_title
-      if request.page_type == 'index' or page_title == shop.name or page_title == 'Test Skylinx'
-        assign ej_title = 'Home'
-      elsif request.page_type == 'blog' and blog.handle == 'destinations' or request.page_type == 'blog' and blog.handle == 'inspiration'
-        assign ej_title = 'Inspiration'
-      elsif request.page_type == 'page' and page.handle == 'wedding-check-list'
-        assign ej_title = 'Wedding Checklist'
-      elsif request.page_type == 'page' and page.handle == 'vendor'
-        assign ej_title = 'Become a Partner'
-      endif
-    -%}
-    {{ ej_title }}{% if current_tags %} | {{ current_tags | join: ', ' }}{% endif %}{% if current_page != 1 %} | Page {{ current_page }}{% endif %}{% unless ej_title contains 'eJuno' %} | eJuno{% endunless %}
-  </title>
+  {%- comment -%} Trello 962: canonical (search strips ?q=; 404 uses shop home) + titles/OG/Twitter/JSON-LD. {%- endcomment -%}
   {%- liquid
-    assign ej_desc = page_description
-    if ej_desc == blank and request.page_type == 'index'
-      assign ej_desc = 'Discover venues, local professionals and planning tools for your wedding in Italy.'
+    assign ej_head_canonical = canonical_url
+    if request.page_type == 'search'
+      assign ej_head_canonical = shop.url | append: '/search'
+    elsif request.page_type == '404'
+      assign ej_head_canonical = shop.url
     endif
   -%}
-  {% if ej_desc != blank %}
-    <meta name="description" content="{{ ej_desc | escape }}">
-  {% endif %}
+  <link rel="canonical" href="{{ ej_head_canonical }}">
+  {% render 'ejuno-seo-962' %}
   {%- comment -%} Trello 669: load Inter (body/UI). Iowan Old Style is used from the device when installed; licensed web files still needed. {%- endcomment -%}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

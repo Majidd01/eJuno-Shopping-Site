@@ -39,7 +39,8 @@
   min-height: 100%;
 }
 
-.result-card:not(.featured-result) > img {
+.result-card:not(.featured-result) > img,
+.result-card:not(.featured-result) .result-card__media {
   flex-shrink: 0;
 }
 

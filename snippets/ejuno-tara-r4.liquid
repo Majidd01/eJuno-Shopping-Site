@@ -1,6 +1,6 @@
 {% comment %}
-  Trello 835 (Tara Round 4): typography, colour, banner and spacing overrides,
-  plus the 1200x630 share image. Render from the document head.
+  Trello 835 (Tara Round 4): typography, colour, banner and spacing overrides.
+  Share / Open Graph image is owned by snippets/ejuno-seo-962.liquid (single og:image + twitter:card).
 {% endcomment %}
 
 {%- if late -%}
@@ -80,18 +80,5 @@ html body .mobile-nav__foot a.mobile-nav__beside-cta[aria-current="page"]:not(#e
 {%- assign ejuno_tara_r4_rendered = true -%}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;500;600&display=swap">
 {{ 'ejuno-tara-r4.css' | asset_url | stylesheet_tag }}
-{%- liquid
-  assign ej_og = 'ejuno-og-share.jpg' | asset_url
-  if ej_og contains 'http'
-    assign ej_og_abs = ej_og
-  else
-    assign ej_og_abs = 'https:' | append: ej_og
-  endif
--%}
-<meta property="og:image" content="{{ ej_og_abs }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{{ ej_og_abs }}">
 {%- endunless -%}
 {%- endif -%}

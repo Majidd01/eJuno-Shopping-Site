@@ -6,7 +6,7 @@
 .ej-bt-wrap *,.ej-bt-wrap *:before,.ej-bt-wrap *:after{box-sizing:border-box}
 .ej-bt{max-width:1240px;margin:0 auto;padding:0 24px}
 .ej-bt-head{margin:0 0 22px}
-.ej-bt-head h1{font-family:var(--bt-serif)!important;font-size:clamp(32px,3vw,49.6px);font-weight:500;line-height:1.15;letter-spacing:-.025em;color:var(--bt-ink);margin:2.4px 0 8px;text-transform:none}
+.ej-bt-head h1,.ej-bt-head h2.ej-bt-head__title{font-family:var(--bt-serif)!important;font-size:clamp(32px,3vw,49.6px);font-weight:500;line-height:1.15;letter-spacing:-.025em;color:var(--bt-ink);margin:2.4px 0 8px;text-transform:none}
 .ej-bt-head p{margin:4.8px 0 0;color:var(--bt-muted);font-size:15.2px;line-height:1.55;font-family:var(--bt-sans)}
 .ej-bt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .ej-bt-chips[hidden]{display:none}
@@ -88,7 +88,7 @@ tr.is-open .ej-bt-expand svg{transform:rotate(90deg)}
 @media (max-width:768px){
   .ej-bt-wrap{padding:28px 0 40px}
   .ej-bt{padding:0 16px}
-  .ej-bt-head h1{font-size:clamp(26.4px,7vw,36px)}
+  .ej-bt-head h1,.ej-bt-head h2.ej-bt-head__title{font-size:clamp(26.4px,7vw,36px)}
   .ej-bt-grid--3,.ej-bt-grid--2{grid-template-columns:1fr}
   .ej-bt-grid--3>*:last-child{grid-column:auto}
   .ej-bt-mix{flex-direction:column;align-items:center;gap:18px}

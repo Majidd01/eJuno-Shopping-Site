@@ -2326,3 +2326,128 @@ html body .ejuno-services-hub .ejuno-cat-pills button {
     justify-content: center !important;
   }
 }
+
+/* ========== #936 Dec 2025 reopen (Khadija) ========== */
+
+/* 1) Primary plum CTAs: match height, padding, radius, and type (e.g. List your service / Register Now / Start Application). */
+html body a.btn.primary:not(.plan-cta__btn),
+html body button.btn.primary:not(.plan-cta__btn),
+html body .ejuno-services-hub__cta-btn,
+html body .vendor-register-btn,
+html body .plan-intro__btn,
+html body .b2b-copy .btn.primary,
+html body .ejuno-insp-feature__cta,
+html body .full-banner:not(.full-banner--plain) .banner-copy .btn.primary {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-height: 48px !important;
+  height: auto !important;
+  padding: 0 28px !important;
+  border-radius: 999px !important;
+  font-family: Inter, "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  background: var(--ej-plum, #7A3F52) !important;
+  border: 1px solid var(--ej-plum, #7A3F52) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  transform: none !important;
+  text-decoration: none !important;
+}
+
+/* 2) Homepage Seven regions: align section title + copy with region grid on tablet (~786px). */
+@media (max-width: 899px) and (min-width: 481px) {
+  html body.homepage .homepage-regions .container {
+    padding-left: var(--gutter, 24px) !important;
+    padding-right: var(--gutter, 24px) !important;
+    box-sizing: border-box !important;
+  }
+  html body.homepage .homepage-regions .section-head.compact {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    margin-bottom: 24px !important;
+    width: 100% !important;
+  }
+  html body.homepage .homepage-regions .section-head.compact .copy,
+  html body.homepage .homepage-regions .section-head.compact .copy .h2,
+  html body.homepage .homepage-regions .section-head.compact .copy p,
+  html body.homepage .homepage-regions .section-head.compact .eyebrow {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    text-align: left !important;
+    max-width: 100% !important;
+  }
+  html body.homepage .homepage-regions .section-head.compact .homepage-regions__cta,
+  html body.homepage .homepage-regions .section-head.compact .btn {
+    align-self: flex-start !important;
+    margin-top: 0 !important;
+  }
+  html body.homepage .homepage-regions .region-row,
+  html body.homepage .homepage-regions .region-row--7 {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    justify-content: flex-start !important;
+  }
+}
+
+/* 3) All Services: olive kicker, borderless square mosaic, pills carousel gutters. */
+html body .ejuno-services-hub__grid > .ejuno-services-hub__card,
+html body .ejuno-services-hub__grid > .ejuno-services-hub__card[data-svc],
+html body .ejuno-services-hub__grid > .ejuno-services-hub__card:nth-child(n) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html body .ejuno-services-hub__grid .ejuno-services-hub__media,
+html body .ejuno-services-hub__grid .ejuno-services-hub__media img {
+  border-radius: 0 !important;
+}
+html body .ejuno-services-hub .ejuno-services-hub__kicker {
+  color: var(--ej-olive, #5B5F3C) !important;
+}
+html body .ejuno-services-hub .ejuno-services-hub__explore {
+  color: var(--ej-olive, #5B5F3C) !important;
+}
+@media (max-width: 899px) {
+  html body .ejuno-services-hub > .container {
+    padding-left: max(18px, var(--gutter, 24px)) !important;
+    padding-right: max(18px, var(--gutter, 24px)) !important;
+  }
+  html body .ejuno-services-hub .ejuno-services-hub__head .ejuno-cat-pills {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-bottom: 4px !important;
+  }
+}
+
+/* 4) Checklist + wedding website mock: keep checkbox/title aligned; primary CTA stays 48px (override product-demo shrink). */
+html body .ej-plan-journey-task,
+html body .ej-plan-task-list .ej-plan-journey-task {
+  align-items: flex-start !important;
+}
+html body .product-demo .btn.primary,
+html body .website-mock .btn.primary,
+html body .check-shell .btn.primary,
+html body .checklist .btn.primary {
+  min-height: 48px !important;
+  padding: 0 28px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+}
+html body .website-mock .btn.primary {
+  width: auto !important;
+  max-width: 100% !important;
+  display: inline-flex !important;
+}

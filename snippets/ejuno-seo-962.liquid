@@ -1,0 +1,423 @@
+{%- comment -%}
+  Trello 962: SEO metadata for the shopping site (titles, descriptions, canonical helpers,
+  Open Graph / Twitter, and JSON-LD). Robots.txt + XML sitemap stay Shopify-managed;
+  junk/internal pages get noindex so crawlers skip them even if still listed.
+  Clarity loads separately via snippets/ejuno-clarity.liquid (prod only).
+{%- endcomment -%}
+{%- liquid
+  # Prefer full resource titles — Shopify page_title truncates long article titles.
+  assign ej_title = page_title | strip | replace: '&amp;', '&' | replace: '&quot;', '"' | replace: '&#39;', "'"
+  if request.page_type == 'article' and article.title != blank
+    assign ej_title = article.title | strip | replace: '&amp;', '&'
+  elsif request.page_type == 'product' and product.title != blank
+    assign ej_title = product.title | strip | replace: '&amp;', '&'
+  elsif request.page_type == 'collection' and collection.title != blank
+    assign ej_title = collection.title | strip | replace: '&amp;', '&'
+  elsif request.page_type == 'page' and page.title != blank
+    assign ej_title = page.title | strip | replace: '&amp;', '&'
+  elsif request.page_type == 'blog' and blog.title != blank
+    assign ej_title = blog.title | strip | replace: '&amp;', '&'
+  endif
+
+  if request.page_type == 'index'
+    assign ej_title = 'Home'
+  elsif ej_title == 'Test Skylinx' or ej_title == blank
+    if request.page_type == 'index'
+      assign ej_title = 'Home'
+    elsif request.page_type == 'page' and page.title != blank
+      assign ej_title = page.title | strip | replace: '&amp;', '&'
+    else
+      assign ej_title = shop.name
+    endif
+  elsif request.page_type == '404'
+    assign ej_title = 'Page not found'
+  elsif request.page_type == 'search'
+    assign ej_title = 'Search'
+  elsif request.page_type == 'blog'
+    if blog.handle == 'destinations'
+      assign ej_title = 'Wedding Destinations'
+    elsif blog.handle == 'inspiration'
+      assign ej_title = 'Wedding Inspiration'
+    endif
+  elsif request.page_type == 'page'
+    case page.handle
+      when 'ejuno'
+        assign ej_title = 'Plan Weddings in Italy with eJuno'
+      when 'wedding-check-list'
+        assign ej_title = 'Wedding Checklist'
+      when 'vendor'
+        assign ej_title = 'Become a Partner'
+      when 'vendor-marketplace'
+        assign ej_title = 'Vendor Marketplace'
+      when 'all-services'
+        assign ej_title = 'All Services'
+      when 'plan-your-wedding'
+        assign ej_title = 'Plan Your Wedding'
+      when 'faqs'
+        assign ej_title = 'Frequently Asked Questions'
+      when 'contact'
+        assign ej_title = 'Contact Us'
+      when 'budget'
+        assign ej_title = 'Wedding Budget'
+      when 'guest-list'
+        assign ej_title = 'Guest List'
+      when 'registry'
+        assign ej_title = 'Wedding Registry'
+      when 'wedding-website'
+        assign ej_title = 'Wedding Website'
+      when 'what-we-do'
+        assign ej_title = 'What We Do'
+      when 'who-we-are'
+        assign ej_title = 'Who We Are'
+      when 'wedding-venues'
+        assign ej_title = 'Wedding Venues'
+      when 'vendor-landing'
+        assign ej_title = 'For Wedding Vendors'
+    endcase
+  elsif request.page_type == 'collection' and collection.handle == 'venue'
+    assign ej_title = 'Venue'
+  endif
+
+  # Comment: page titles should start with a capitalized letter.
+  if ej_title != blank
+    assign ej_title_first = ej_title | slice: 0, 1 | upcase
+    assign ej_title_rest = ej_title | slice: 1, ej_title.size
+    assign ej_title = ej_title_first | append: ej_title_rest
+  endif
+
+  # Descriptions: ignore thin Shopify SEO copy and rebuild sensible fallbacks.
+  assign ej_desc = page_description | strip_html | strip | replace: '&nbsp;', ' ' | replace: ' ', ' ' | replace: '&amp;', '&' | replace: '&quot;', '"'
+  assign ej_desc_l = ej_desc | downcase
+  if ej_desc contains ' — eJuno weddings in Italy'
+    assign ej_desc = ''
+  endif
+  if ej_desc_l == 'introduction:' or ej_desc_l == 'introduction'
+    assign ej_desc = ''
+  endif
+  if ej_desc contains 'Introduction:'
+    assign ej_desc = ej_desc | replace_first: 'Introduction:', '' | strip
+  endif
+  if ej_desc contains 'Introduction'
+    assign ej_first_word = ej_desc | split: ' ' | first | downcase
+    if ej_first_word == 'introduction' or ej_first_word == 'introduction:'
+      assign ej_desc = ej_desc | replace_first: 'Introduction:', '' | replace_first: 'Introduction', '' | strip
+    endif
+  endif
+
+  # Search / 404 always use our copy (Shopify often reuses the home description).
+  if request.page_type == 'search' or request.page_type == '404'
+    assign ej_desc = ''
+  endif
+
+  if ej_desc == blank
+    case request.page_type
+      when 'index'
+        assign ej_desc = 'Discover venues, local professionals and planning tools for your wedding in Italy.'
+      when '404'
+        assign ej_desc = 'That page could not be found. Explore venues, services and planning tools for weddings in Italy on eJuno.'
+      when 'collection'
+        if collection.description != blank
+          assign ej_desc = collection.description | strip_html | strip
+        elsif collection.handle == 'venue' or collection.handle == 'venues'
+          assign ej_desc = 'Browse wedding venues across Italy — villas, estates and celebration spaces on eJuno.'
+        elsif collection.title != blank
+          assign ej_col_title = collection.title | replace: '&amp;', '&'
+          assign ej_desc = 'Explore ' | append: ej_col_title | append: ' for your wedding in Italy — venues, services and trusted professionals on eJuno.'
+        else
+          assign ej_desc = 'Explore wedding collections across Italy on eJuno.'
+        endif
+      when 'product'
+        if product.description != blank
+          assign ej_desc = product.description | strip_html | strip
+        else
+          assign ej_desc = product.title | replace: '&amp;', '&' | append: ' — wedding listing on eJuno for destination weddings in Italy.'
+        endif
+      when 'page'
+        case page.handle
+          when 'faqs'
+            assign ej_desc = 'Answers about accounts, bookings, payments, planning tools and more on eJuno.'
+          when 'contact'
+            assign ej_desc = 'Contact eJuno for wedding planning help, vendor listings or general support across Italy.'
+          when 'vendor-marketplace'
+            assign ej_desc = 'Meet Italy’s finest wedding vendors — planners, photographers, florists and more on eJuno.'
+          when 'all-services'
+            assign ej_desc = 'Browse wedding services across Italy — gastronomy, photo & film, design, beauty and more.'
+          when 'plan-your-wedding'
+            assign ej_desc = 'Plan your Italian wedding with eJuno tools for venues, budget, guests, website and registry.'
+          when 'vendor'
+            assign ej_desc = 'Become an eJuno partner and list your wedding venue or service for couples planning in Italy.'
+          when 'vendor-landing'
+            assign ej_desc = 'Grow your wedding business with eJuno — reach couples planning destination weddings in Italy.'
+          when 'budget'
+            assign ej_desc = 'Track and plan your wedding budget in Italy — allocate spend and stay organised with eJuno.'
+          when 'guest-list'
+            assign ej_desc = 'Manage households, RSVPs, dietary needs and travel plans for your Italian wedding on eJuno.'
+          when 'registry'
+            assign ej_desc = 'Build a wedding registry of venues and services, then share it with guests on eJuno.'
+          when 'wedding-website'
+            assign ej_desc = 'Create a wedding website for guests — story, schedule, travel tips and RSVPs on eJuno.'
+          when 'wedding-check-list'
+            assign ej_desc = 'Stay on track with a wedding checklist covering venues, vendors, website, registry and events.'
+          when 'what-we-do'
+            assign ej_desc = 'What we do at eJuno — venues, trusted vendors and planning tools for weddings in Italy.'
+          when 'who-we-are'
+            assign ej_desc = 'Who we are — the eJuno team helping couples plan destination weddings across Italy.'
+          when 'wedding-venues'
+            assign ej_desc = 'Discover wedding venues across Italy — villas, estates and celebration spaces on eJuno.'
+          when 'platform-reviews'
+            assign ej_desc = 'Reviews from couples and professionals who have planned weddings in Italy with eJuno.'
+          else
+            if page.content != blank
+              assign ej_desc = page.content | strip_html | strip
+            endif
+            if ej_desc == blank and page.title != blank
+              assign ej_page_label = page.title | strip | replace: '&amp;', '&'
+              assign ej_pl_first = ej_page_label | slice: 0, 1 | upcase
+              assign ej_pl_rest = ej_page_label | slice: 1, ej_page_label.size
+              assign ej_page_label = ej_pl_first | append: ej_pl_rest
+              assign ej_desc = ej_page_label | append: ' on eJuno — venues, vendors and planning tools for weddings in Italy.'
+            endif
+        endcase
+      when 'blog'
+        if blog.handle == 'destinations'
+          assign ej_desc = 'Explore wedding destinations across Italy — regions, venues and travel ideas from eJuno.'
+        elsif blog.handle == 'inspiration'
+          assign ej_desc = 'Wedding inspiration from Italy — ideas, styling and stories to shape your day on eJuno.'
+        elsif blog.title != blank
+          assign ej_desc = 'Read ' | append: blog.title | append: ' on eJuno — destination wedding ideas for Italy.'
+        else
+          assign ej_desc = 'Wedding stories and inspiration for Italy on eJuno.'
+        endif
+      when 'article'
+        if article.excerpt != blank
+          assign ej_desc = article.excerpt | strip_html | strip
+        elsif article.content != blank
+          assign ej_desc = article.content | strip_html | strip
+        endif
+        if ej_desc != blank
+          if ej_desc contains 'Introduction:'
+            assign ej_desc = ej_desc | replace_first: 'Introduction:', '' | strip
+          endif
+          assign ej_fw = ej_desc | split: ' ' | first | downcase
+          if ej_fw == 'introduction' or ej_fw == 'introduction:'
+            assign ej_desc = ej_desc | replace_first: 'Introduction:', '' | replace_first: 'Introduction', '' | strip
+          endif
+        else
+          assign ej_desc = article.title | replace: '&amp;', '&' | append: ' — wedding inspiration from eJuno.'
+        endif
+      when 'list-collections'
+        assign ej_desc = 'Browse all wedding collections on eJuno — venues, services and more across Italy.'
+      when 'search'
+        assign ej_desc = 'Search venues, services and inspiration for your wedding in Italy on eJuno.'
+      when 'cart'
+        assign ej_desc = 'Your eJuno cart — venues, services and registry gifts for your Italian wedding.'
+      else
+        assign ej_desc = 'Venues, local professionals and planning tools for your wedding in Italy, all in one place.'
+    endcase
+  endif
+  assign ej_desc = ej_desc | replace: '&amp;', '&' | replace: '&nbsp;', ' ' | strip
+  assign ej_desc = ej_desc | replace: '  ', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | strip
+
+  assign ej_desc_limit = 160
+  if ej_desc.size > ej_desc_limit
+    assign ej_desc_words = ej_desc | split: ' '
+    assign ej_desc_build = ''
+    for ej_w in ej_desc_words
+      assign ej_w_clean = ej_w | strip
+      unless ej_w_clean == blank
+        if ej_desc_build != blank
+          assign ej_next = ej_desc_build | append: ' ' | append: ej_w_clean
+        else
+          assign ej_next = ej_w_clean
+        endif
+        if ej_next.size > ej_desc_limit
+          break
+        endif
+        assign ej_desc_build = ej_next
+      endunless
+    endfor
+    if ej_desc_build != blank
+      assign ej_desc = ej_desc_build | append: '…'
+    else
+      assign ej_desc = ej_desc | truncate: ej_desc_limit, ''
+    endif
+  endif
+
+  assign ej_og_type = 'website'
+  if request.page_type == 'article'
+    assign ej_og_type = 'article'
+  elsif request.page_type == 'product'
+    assign ej_og_type = 'product'
+  endif
+
+  # Single og:image — page asset first, else default share image (do not also emit in tara-r4).
+  assign ej_og_image = ''
+  if request.page_type == 'product' and product.featured_media
+    assign ej_og_image = product.featured_media | image_url: width: 1200
+  elsif request.page_type == 'collection' and collection.image
+    assign ej_og_image = collection.image | image_url: width: 1200
+  elsif request.page_type == 'article' and article.image
+    assign ej_og_image = article.image | image_url: width: 1200
+  elsif settings.share_image != blank
+    assign ej_og_image = settings.share_image | image_url: width: 1200
+  else
+    assign ej_og_image = 'ejuno-og-share.jpg' | asset_url
+  endif
+  if ej_og_image != blank
+    unless ej_og_image contains '://'
+      assign ej_og_image = 'https:' | append: ej_og_image
+    endunless
+  endif
+
+  # Canonical: strip search query; 404 must not advertise /404.
+  assign ej_canonical = canonical_url
+  if request.page_type == 'search'
+    assign ej_canonical = shop.url | append: '/search'
+  elsif request.page_type == '404'
+    assign ej_canonical = shop.url
+  endif
+
+  assign ej_full_title = ej_title
+  if current_tags != blank
+    assign ej_tag_line = current_tags | join: ', '
+    assign ej_full_title = ej_full_title | append: ' | ' | append: ej_tag_line
+  endif
+  if current_page != 1
+    assign ej_full_title = ej_full_title | append: ' | Page ' | append: current_page
+  endif
+  unless ej_full_title contains 'eJuno'
+    assign ej_full_title = ej_full_title | append: ' | eJuno'
+  endunless
+
+  # Internal / junk pages: noindex (Admin “hide from search” still preferred for sitemap removal).
+  assign ej_noindex = false
+  if request.page_type == '404' or request.page_type == 'search' or request.page_type == 'cart' or request.page_type == 'customers/login' or request.page_type == 'customers/register' or request.page_type == 'customers/account'
+    assign ej_noindex = true
+  endif
+  if request.page_type == 'page' and page.handle != blank
+    assign ej_ph = page.handle | downcase
+    if ej_ph contains 'swym-registry' or ej_ph == 'search-results-backup' or ej_ph == 'couple-signup' or ej_ph == 'thankyou' or ej_ph == 'thank-you' or ej_ph == 'seating-plan' or ej_ph contains 'dummy'
+      assign ej_noindex = true
+    endif
+  endif
+  if request.page_type == 'blog' and blog.handle != blank
+    assign ej_bh = blog.handle | downcase
+    if ej_bh == 'dummy-blog' or ej_bh == 'tilte' or ej_bh == 'default' or ej_bh == 'planning-tips-1' or ej_bh contains 'dummy'
+      assign ej_noindex = true
+    endif
+  endif
+  if request.page_type == 'article' and blog.handle != blank
+    assign ej_bh = blog.handle | downcase
+    if ej_bh == 'dummy-blog' or ej_bh == 'tilte' or ej_bh == 'default' or ej_bh == 'planning-tips-1' or ej_bh contains 'dummy'
+      assign ej_noindex = true
+    endif
+  endif
+
+  assign ej_search_ph = '{' | append: 'search_term_string' | append: '}'
+  assign ej_search_target = shop.url | append: '/search?q=' | append: ej_search_ph
+
+  assign ej_ld_product = false
+  assign ej_ld_article = false
+  assign ej_product_price = ''
+  assign ej_product_currency = cart.currency.iso_code | default: shop.currency
+  if request.page_type == 'product' and product != blank
+    assign ej_ld_product = true
+    assign ej_pv = product.selected_or_first_available_variant
+    if ej_pv != blank and ej_pv.price != blank
+      assign ej_product_price = ej_pv.price | divided_by: 100.0
+    endif
+  elsif request.page_type == 'article' and article != blank
+    assign ej_ld_article = true
+  endif
+-%}
+<title>{{ ej_full_title | escape }}</title>
+{%- if ej_noindex -%}
+<meta name="robots" content="noindex, follow">
+{%- endif -%}
+{% if ej_desc != blank %}
+  <meta name="description" content="{{ ej_desc | escape }}">
+{% endif %}
+<meta property="og:site_name" content="eJuno">
+<meta property="og:url" content="{{ ej_canonical }}">
+<meta property="og:type" content="{{ ej_og_type }}">
+<meta property="og:title" content="{{ ej_full_title | escape }}">
+{% if ej_desc != blank %}
+  <meta property="og:description" content="{{ ej_desc | escape }}">
+{% endif %}
+{% if ej_og_image != blank %}
+  <meta property="og:image" content="{{ ej_og_image | escape }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+{% endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ ej_full_title | escape }}">
+{% if ej_desc != blank %}
+  <meta name="twitter:description" content="{{ ej_desc | escape }}">
+{% endif %}
+{% if ej_og_image != blank %}
+  <meta name="twitter:image" content="{{ ej_og_image | escape }}">
+{% endif %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ shop.url | append: '/#organization' | json }},
+      "name": "eJuno",
+      "url": {{ shop.url | json }},
+      "description": "Venues, local professionals and planning tools for your wedding in Italy."
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ shop.url | append: '/#website' | json }},
+      "url": {{ shop.url | json }},
+      "name": "eJuno",
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ ej_search_target | json }},
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": {{ ej_canonical | append: '#webpage' | json }},
+      "url": {{ ej_canonical | json }},
+      "name": {{ ej_full_title | json }},
+      "description": {{ ej_desc | json }},
+      "isPartOf": { "@id": {{ shop.url | append: '/#website' | json }} }
+    }{%- if ej_ld_article -%},
+    {
+      "@type": "Article",
+      "@id": {{ ej_canonical | append: '#article' | json }},
+      "headline": {{ article.title | json }},
+      "description": {{ ej_desc | json }},
+      "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "author": {
+        "@type": "Person",
+        "name": {{ article.author | json }}
+      },
+      "image": {{ ej_og_image | json }},
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+      "mainEntityOfPage": { "@id": {{ ej_canonical | append: '#webpage' | json }} }
+    }{%- endif -%}{%- if ej_ld_product -%},
+    {
+      "@type": "Product",
+      "@id": {{ ej_canonical | append: '#product' | json }},
+      "name": {{ product.title | json }},
+      "description": {{ ej_desc | json }},
+      "url": {{ ej_canonical | json }},
+      "image": {{ ej_og_image | json }},
+      "offers": {
+        "@type": "Offer",
+        "url": {{ ej_canonical | json }},
+        "priceCurrency": {{ ej_product_currency | json }},
+        "price": {{ ej_product_price | json }},
+        "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}"
+      }
+    }{%- endif -%}
+  ]
+}
+</script>

@@ -163,6 +163,44 @@
       return root.getAttribute('data-placeholder-image') || 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=600&fit=crop&crop=center';
     }
 
+    function vendorImageFrom(item) {
+      if (!item) return '';
+      if (typeof item === 'string') return item.trim();
+      return String(item.url || item.src || item.image || '').trim();
+    }
+
+    function normalizeVendorBusinessImages(vendor) {
+      if (!vendor || !Array.isArray(vendor.businessImages)) return [];
+      return vendor.businessImages.map(vendorImageFrom).filter(Boolean);
+    }
+
+    function pickVendorCardImage(vendor, bizImages) {
+      return (
+        vendor.featuredImage ||
+        (bizImages && bizImages[0]) ||
+        vendor.coverPhoto ||
+        vendor.profilePhoto ||
+        placeholderImage()
+      );
+    }
+
+    function vendorCardTags(vendor) {
+      var chips = [];
+      var sub = getVendorSubcategory(vendor);
+      function add(label) {
+        var s = String(label || '').trim();
+        if (!s || s === sub) return;
+        if (chips.indexOf(s) === -1) chips.push(s);
+      }
+      if (Array.isArray(vendor.venueTypes)) {
+        vendor.venueTypes.forEach(add);
+      }
+      if (Array.isArray(vendor.services)) {
+        vendor.services.forEach(add);
+      }
+      return chips.slice(0, 3);
+    }
+
     function mergeVendors(state, incoming) {
       var seen = {};
       state.vendors.forEach(function (v) {
@@ -227,22 +265,8 @@
       var companyName = fixVendorName(displayName(vendor.companyName)) || name;
       var type = vendor.type || 'Service';
       var typeLabel = type === 'Product Vendor' ? 'Product vendor' : type;
-      // Prefer public API business images / featuredImage (Trello 977), then cover/profile.
-      var businessImg = '';
-      if (Array.isArray(vendor.businessImages) && vendor.businessImages.length) {
-        var firstBiz = vendor.businessImages[0];
-        businessImg =
-          typeof firstBiz === 'string'
-            ? firstBiz
-            : (firstBiz && (firstBiz.url || firstBiz.src || firstBiz.image)) || '';
-      }
-      var image =
-        vendor.featuredImage ||
-        businessImg ||
-        (featured
-          ? vendor.coverPhoto || vendor.profilePhoto
-          : vendor.profilePhoto || vendor.coverPhoto) ||
-        placeholderImage();
+      var bizImages = normalizeVendorBusinessImages(vendor);
+      var image = pickVendorCardImage(vendor, bizImages);
       var id = vendor._id;
       var subcategory = getVendorSubcategory(vendor);
 
@@ -268,22 +292,54 @@
           ? '<div class="result-card__person">' + escapeHtml(name) + '</div>'
           : '';
 
-      var tagsHtml = '';
-      // Trello 675: the category is already in the meta line, so no second tag.
+      var cardTags = vendorCardTags(vendor);
+      var tagsHtml = cardTags.length
+        ? '<div class="tagline">' +
+          cardTags
+            .map(function (tag) {
+              return '<span class="tag">' + escapeHtml(tag) + '</span>';
+            })
+            .join('') +
+          '</div>'
+        : '';
       var typeMetaHtml = metaParts.length
         ? '<div class="result-meta">' +
           escapeHtml(metaParts.join(' · ').replace(/\bJewelry\b/g, 'Jewellery')) +
           '</div>'
         : '';
 
-      link.innerHTML =
-        '<img src="' +
+      var mediaClass =
+        'result-card__media' + (bizImages.length >= 2 ? ' result-card__media--multi' : '');
+      var mediaHtml =
+        '<div class="' +
+        mediaClass +
+        '">' +
+        '<img class="result-card__img" src="' +
         escapeHtml(image) +
         '" alt="' +
         escapeHtml(companyName) +
         '" loading="' +
         (featured ? 'eager' : 'lazy') +
-        '">' +
+        '">';
+      if (bizImages.length >= 2) {
+        var stripImages = bizImages.slice(1, 4);
+        mediaHtml += '<div class="result-card__media-strip" aria-hidden="true">';
+        stripImages.forEach(function (src) {
+          mediaHtml +=
+            '<span class="result-card__media-thumb"><img src="' +
+            escapeHtml(src) +
+            '" alt="" loading="lazy"></span>';
+        });
+        if (bizImages.length > 4) {
+          mediaHtml +=
+            '<span class="result-card__media-more">+' + (bizImages.length - 4) + '</span>';
+        }
+        mediaHtml += '</div>';
+      }
+      mediaHtml += '</div>';
+
+      link.innerHTML =
+        mediaHtml +
         '<div class="result-body">' +
         '<h3 class="result-card__title">' +
         escapeHtml(companyName) +
@@ -294,22 +350,25 @@
         tagsHtml +
         '</div>';
 
-      var img = link.querySelector('img');
-      if (img) {
+      link.querySelectorAll('.result-card__media img').forEach(function (img) {
         img.onerror = function () {
           img.src = placeholderImage();
         };
-      }
+      });
       return link;
     }
 
     function isStillLoading(state) {
       if (!state) return true;
-      return !!(
-        !state.loaded ||
-        state.loading ||
-        (autoLoadAll && state.hasMore && !state.fullyLoaded)
-      );
+      if (!state.loaded || state.loading) return true;
+      return !!(autoLoadAll && state.hasMore && !state.fullyLoaded);
+    }
+
+    function markTabFetchComplete(state) {
+      if (!state || state.fullyLoaded) return;
+      if (!state.hasMore && !state.loading) {
+        state.fullyLoaded = true;
+      }
     }
 
     function setLoadingVisible(state) {
@@ -405,6 +464,7 @@
         state.fullyLoaded = true;
       }
 
+      markTabFetchComplete(state);
       setLoadingVisible(state);
       renderTab();
     }
@@ -587,10 +647,26 @@
       var noResults = grid.querySelector('[data-vendor-no-results]');
       var filterLoading = grid.querySelector('[data-vendor-filter-loading]');
 
-      if (visibleCount === 0 && stillLoading) {
+      if (visibleCount === 0 && stillLoading && cards.length > 0) {
         if (noResults) noResults.remove();
         filterLoading = ensureFilterLoadingEl();
         filterLoading.hidden = false;
+      } else if (visibleCount === 0 && !stillLoading && cards.length === 0) {
+        if (filterLoading) filterLoading.remove();
+        if (!noResults) {
+          noResults = document.createElement('div');
+          noResults.className =
+            'ejuno-collection-empty ejuno-empty-friendly ejuno-vendor-marketplace__empty';
+          noResults.dataset.vendorNoResults = '';
+          noResults.innerHTML =
+            '<h3>Vendor not found</h3>' +
+            '<p>We couldn&rsquo;t find a vendor for this request. Try a different search or browse all vendors.</p>' +
+            '<div class="ejuno-empty-friendly__actions">' +
+            '<button type="button" class="btn ghost" data-vendor-clear-filters>See all vendors</button>' +
+            '</div>';
+          grid.appendChild(noResults);
+        }
+        noResults.hidden = false;
       } else if (visibleCount === 0 && cards.length > 0) {
         if (filterLoading) filterLoading.remove();
         if (!noResults) {
@@ -610,7 +686,7 @@
         if (emptyTitle) {
           var q = currentSearch.trim();
           if (q) {
-            emptyTitle.textContent = 'Nothing matches \u201c' + q + '\u201d yet';
+            emptyTitle.textContent = 'Vendor not found';
           } else if (currentRegion !== 'all') {
             emptyTitle.textContent = 'Nothing matches that region yet';
           } else if (currentSubfilter !== 'all') {
@@ -722,8 +798,8 @@
         if (loadingEl) loadingEl.hidden = true;
         grid.innerHTML =
           '<div class="ejuno-collection-empty ejuno-empty-friendly ejuno-vendor-marketplace__empty" data-vendor-no-results>' +
-          '<h3>New vendors are on their way</h3>' +
-          '<p>We&rsquo;re adding trusted professionals all the time. Tell us what you&rsquo;re looking for and we&rsquo;ll help you find it.</p>' +
+          '<h3>Vendor not found</h3>' +
+          '<p>We couldn&rsquo;t find any vendors to show right now. Try again shortly or browse our services.</p>' +
           '<div class="ejuno-empty-friendly__actions">' +
           '<a class="btn primary" href="/pages/contact">Ask us</a>' +
           '<a class="btn ghost" href="/pages/all-services">See all services</a>' +
