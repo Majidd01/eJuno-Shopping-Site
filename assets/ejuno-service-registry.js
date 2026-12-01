@@ -291,7 +291,7 @@
         (numberOfDays > 1
           ? 'These dates are a preference for guests — they do not reserve the vendor calendar. Price is package rate × ' +
             numberOfDays +
-            ' days. You can add the same service again for a different date range.'
+            ' days.'
           : 'This date is a preference for guests — it does not reserve the vendor calendar. You can add the same service again for a different date, or select a second day on the calendar for a multi-day booking.') +
         '</p>' +
         '</div>' +
