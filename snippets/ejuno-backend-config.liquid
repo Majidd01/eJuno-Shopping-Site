@@ -1,22 +1,42 @@
 {% comment %}
-  Backend + Stripe config for the shopping site.
-  Production (ejuno.myshopify.com): ejuno.skylinxtech.co + Stripe live.
-  Staging / other stores: ejuno-dev.skylinxtech.co + Stripe test.
+  Backend + Stripe + app URL config for the shopping site.
+  Production (ejuno.myshopify.com):
+    API  https://ejuno.skylinxtech.co/api
+    App  https://app.ejuno.io
+    Vendor https://vendor.ejuno.io
+    Stripe live
+  Staging / other stores (e.g. test-skylinx.myshopify.com):
+    API  https://ejuno-dev.skylinxtech.co/api
+    App  https://ejuno-staging.web.app
+    Vendor https://vendor-staging-ejuno.web.app
+    Stripe test
 {% endcomment %}
 {% liquid
   assign ejuno_api_base = 'https://ejuno-dev.skylinxtech.co/api'
+  assign ejuno_app_base = 'https://ejuno-staging.web.app'
+  assign ejuno_vendor_base = 'https://vendor-staging-ejuno.web.app'
   assign ejuno_stripe_pk = 'pk_test_51Qcm2nGDFESoFcQ1fmXVBE3phZ7O26qfTH2Il0PxLBnhyAaU8wGunq8bOtqNvZGPyXXJWlrjE8CIKL3F7uiklgnx00ZBuncLXL'
   assign shop_host = shop.permanent_domain | downcase
   if shop_host == 'ejuno.myshopify.com'
     assign ejuno_api_base = 'https://ejuno.skylinxtech.co/api'
+    assign ejuno_app_base = 'https://app.ejuno.io'
+    assign ejuno_vendor_base = 'https://vendor.ejuno.io'
     assign ejuno_stripe_pk = 'pk_live_51M4hc4DtXWFAm5eDfF4SLa2nEn8pZzVZu8WUvkOWxLEkW28i4IbFnVG1sOGIHqHmy9rc6NMPMs2kDZyU2q13SmGj00NgSx793j'
   endif
 %}
 <script>
   window.EJUNO_API_BASE = {{ ejuno_api_base | json }};
+  window.EJUNO_APP_BASE = {{ ejuno_app_base | json }};
+  window.EJUNO_VENDOR_BASE = {{ ejuno_vendor_base | json }};
   window.EJUNO_STRIPE_PUBLISHABLE_KEY = {{ ejuno_stripe_pk | json }};
   window.EJUNO_API = window.EJUNO_API_BASE;
   window.ejunoApiOrigin = function () {
     return String(window.EJUNO_API_BASE || 'https://ejuno-dev.skylinxtech.co/api').replace(/\/api\/?$/, '');
+  };
+  window.ejunoAppOrigin = function () {
+    return String(window.EJUNO_APP_BASE || 'https://ejuno-staging.web.app').replace(/\/$/, '');
+  };
+  window.ejunoVendorOrigin = function () {
+    return String(window.EJUNO_VENDOR_BASE || 'https://vendor-staging-ejuno.web.app').replace(/\/$/, '');
   };
 </script>

@@ -356,7 +356,8 @@
   async function loadBackendBlogs() {
     var map = {};
     try {
-      var apiRes = await fetch('https://ejuno-dev.skylinxtech.co/api/blogs/shopify', { mode: 'cors' });
+      var apiBase = String(window.EJUNO_API_BASE || window.EJUNO_API || 'https://ejuno-dev.skylinxtech.co/api').replace(/\/$/, '');
+      var apiRes = await fetch(apiBase + '/blogs/shopify', { mode: 'cors' });
       if (!apiRes.ok) return map;
       var json = await apiRes.json();
       var list = (json && json.data && json.data.blogs) || (json && json.blogs) || [];
