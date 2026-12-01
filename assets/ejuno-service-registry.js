@@ -74,8 +74,33 @@
     return String(window.ejunoVendorType || '').trim().toLowerCase() === 'service';
   }
 
-  /** Services are single-day only — take exactly one preferred date. */
-  function getPreferredServiceDate() {
+  function d10(value) {
+    return value ? String(value).slice(0, 10) : '';
+  }
+
+  function expandInclusiveDates(start, end) {
+    var a = d10(start);
+    var b = d10(end || start);
+    if (!a) return [];
+    if (!b || b === a) return [a];
+    var startMs = Date.parse(a + 'T00:00:00Z');
+    var endMs = Date.parse(b + 'T00:00:00Z');
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+      return [a];
+    }
+    var out = [];
+    var DAY = 86400000;
+    for (var t = startMs; t <= endMs; t += DAY) {
+      out.push(new Date(t).toISOString().slice(0, 10));
+    }
+    return out;
+  }
+
+  /**
+   * Multi-day services: take the full preferred range from the calendar
+   * (start … end inclusive). Single-day selection still works.
+   */
+  function getPreferredServiceDates() {
     var dates = [];
     if (typeof window.getCdpSelectedDates === 'function') {
       try {
@@ -89,9 +114,36 @@
     if (!dates.length && Array.isArray(window.ejunoStayDates) && window.ejunoStayDates.length) {
       dates = window.ejunoStayDates.slice();
     }
+    dates = dates.map(d10).filter(Boolean);
     if (!dates.length) return null;
-    // One day only for services.
-    return String(dates[0]);
+
+    var expanded =
+      dates.length >= 2
+        ? expandInclusiveDates(dates[0], dates[dates.length - 1])
+        : [dates[0]];
+    if (!expanded.length) return null;
+
+    return {
+      date: expanded[0],
+      endDate: expanded[expanded.length - 1],
+      preferredDates: expanded,
+      numberOfDays: expanded.length,
+    };
+  }
+
+  function formatDateRangeLabel(range) {
+    if (!range || !range.date) return '';
+    if (!range.endDate || range.endDate === range.date || range.numberOfDays <= 1) {
+      return formatDateLabel(range.date);
+    }
+    return (
+      formatDateLabel(range.date) +
+      ' – ' +
+      formatDateLabel(range.endDate) +
+      ' (' +
+      range.numberOfDays +
+      ' days)'
+    );
   }
 
   function getVariantId(pd) {
@@ -158,8 +210,14 @@
       var minGuests = opts.minGuests || 1;
       var maxGuests = opts.maxGuests || null;
       var unitPrice = opts.unitPrice != null ? Number(opts.unitPrice) : null;
+      var numberOfDays = Math.max(1, Number(opts.numberOfDays) || 1);
       var currentCapacity = minGuests;
-      var currentTotalPrice = unitPrice != null ? (isBundle ? unitPrice * currentCapacity : unitPrice) : null;
+      function calcTotal(capacity) {
+        if (unitPrice == null || !Number.isFinite(unitPrice)) return null;
+        var base = unitPrice * numberOfDays;
+        return isBundle ? base * capacity : base;
+      }
+      var currentTotalPrice = calcTotal(currentCapacity);
 
       var capacityFieldHtml = '';
       if (isBundle) {
@@ -177,7 +235,27 @@
       }
 
       var priceRowLabel = isBundle ? 'Amount to be paid by guest' : 'Price';
-      var initialPriceDisplay = currentTotalPrice != null ? (isBundle ? formatMoney(currentTotalPrice) + ' (' + currentCapacity + ' guests × ' + formatMoney(unitPrice) + ')' : formatMoney(currentTotalPrice)) : (opts.priceLabel || 'See listing');
+      function priceDisplay(total, capacity) {
+        if (total == null || !Number.isFinite(total)) return opts.priceLabel || 'See listing';
+        var parts = [formatMoney(total)];
+        var breakdown = [];
+        if (numberOfDays > 1 && unitPrice != null) {
+          breakdown.push(numberOfDays + ' days × ' + formatMoney(unitPrice));
+        }
+        if (isBundle && unitPrice != null) {
+          breakdown.push(
+            capacity +
+              ' guest' +
+              (capacity > 1 ? 's' : '') +
+              ' × ' +
+              formatMoney(unitPrice * numberOfDays) +
+              (numberOfDays > 1 ? ' / day-total' : ''),
+          );
+        }
+        if (breakdown.length) parts.push('(' + breakdown.join(' · ') + ')');
+        return parts.join(' ');
+      }
+      var initialPriceDisplay = priceDisplay(currentTotalPrice, currentCapacity);
 
       var overlay = document.createElement('div');
       overlay.id = 'ejuno-service-registry-confirm';
@@ -194,15 +272,28 @@
         '</div>' +
         '<div class="ejuno-sr-body">' +
         '<div class="ejuno-sr-rows">' +
-        '<div class="ejuno-sr-row"><span>Preferred date</span><strong>' +
+        '<div class="ejuno-sr-row"><span>' +
+        (numberOfDays > 1 ? 'Preferred dates' : 'Preferred date') +
+        '</span><strong>' +
         (opts.dateLabel || '') +
         '</strong></div>' +
+        (numberOfDays > 1
+          ? '<div class="ejuno-sr-row"><span>Days</span><strong>' +
+            numberOfDays +
+            '</strong></div>'
+          : '') +
         capacityFieldHtml +
         '<div class="ejuno-sr-row"><span>' + priceRowLabel + '</span><strong id="ejuno-sr-total-price">' +
         initialPriceDisplay +
         '</strong></div>' +
         '</div>' +
-        '<p class="ejuno-sr-note">Services are for one day only. This date is a preference for guests — it does not reserve the vendor calendar. You can add the same service again for a different date.</p>' +
+        '<p class="ejuno-sr-note">' +
+        (numberOfDays > 1
+          ? 'These dates are a preference for guests — they do not reserve the vendor calendar. Price is package rate × ' +
+            numberOfDays +
+            ' days. You can add the same service again for a different date range.'
+          : 'This date is a preference for guests — it does not reserve the vendor calendar. You can add the same service again for a different date, or select a second day on the calendar for a multi-day booking.') +
+        '</p>' +
         '</div>' +
         '<div class="ejuno-sr-actions">' +
         '<button type="button" class="btn secondary" data-cancel>Cancel</button>' +
@@ -242,9 +333,9 @@
         }
         if (confirmBtn) confirmBtn.disabled = false;
         currentCapacity = val;
-        if (unitPrice != null && totalPriceEl) {
-          currentTotalPrice = unitPrice * val;
-          totalPriceEl.textContent = formatMoney(currentTotalPrice) + ' (' + val + ' guests × ' + formatMoney(unitPrice) + ')';
+        if (totalPriceEl) {
+          currentTotalPrice = calcTotal(val);
+          totalPriceEl.textContent = priceDisplay(currentTotalPrice, val);
         }
         return true;
       }
@@ -604,12 +695,13 @@
       });
   }
 
-  function proceedWithAddService(btn, pd, preferredDate) {
+  function proceedWithAddService(btn, pd, preferredRange) {
     var variantId = getVariantId(pd);
     var price = getVariantPrice(pd, variantId);
     var shopifyProductId =
       (pd && pd.shopifyProductId) ||
       (typeof window.productId !== 'undefined' ? window.productId : null);
+    var numberOfDays = Math.max(1, Number(preferredRange && preferredRange.numberOfDays) || 1);
 
     var isBundle =
       String((pd && pd.priceType) || '').trim().toLowerCase() === 'bundle';
@@ -629,9 +721,10 @@
         : null;
 
     confirmAdd({
-      dateLabel: formatDateLabel(preferredDate),
-      priceLabel: price != null ? formatMoney(price) : 'See listing',
+      dateLabel: formatDateRangeLabel(preferredRange),
+      priceLabel: price != null ? formatMoney(price * numberOfDays) : 'See listing',
       unitPrice: price,
+      numberOfDays: numberOfDays,
       isBundle: isBundle,
       minGuests: minGuests,
       maxGuests: maxGuests,
@@ -640,20 +733,30 @@
         if (btn) btn.disabled = false;
         return;
       }
-      var finalPrice = res.totalPrice != null ? res.totalPrice : price;
-      postRegistry(
-        {
-          shopifyProductId: shopifyProductId,
-          variantId: variantId,
-          preferredDate: preferredDate,
-          date: preferredDate,
-          listedPrice: finalPrice,
-          guestCapacity: res.guestCapacity,
-          capacity: res.guestCapacity,
-          offeringType: 'Service',
-        },
-        btn,
-      );
+      var finalPrice =
+        res.totalPrice != null
+          ? res.totalPrice
+          : price != null
+            ? price * numberOfDays
+            : null;
+      var payload = {
+        shopifyProductId: shopifyProductId,
+        variantId: variantId,
+        preferredDate: preferredRange.date,
+        date: preferredRange.date,
+        preferredDates: preferredRange.preferredDates,
+        dates: preferredRange.preferredDates,
+        numberOfDays: numberOfDays,
+        listedPrice: finalPrice,
+        guestCapacity: res.guestCapacity,
+        capacity: res.guestCapacity,
+        offeringType: 'Service',
+      };
+      if (numberOfDays > 1) {
+        payload.preferredEndDate = preferredRange.endDate;
+        payload.endDate = preferredRange.endDate;
+      }
+      postRegistry(payload, btn);
     });
   }
 
@@ -682,9 +785,12 @@
     if (btn) btn.disabled = true;
 
     var pd = window.productDetails || window.productData || {};
-    var preferredDate = getPreferredServiceDate();
-    if (!preferredDate) {
-      notify('Please select one preferred date, then confirm it before adding to registry.', 'error');
+    var preferredRange = getPreferredServiceDates();
+    if (!preferredRange) {
+      notify(
+        'Please select preferred date(s) on the calendar, then confirm before adding to registry.',
+        'error',
+      );
       if (btn) btn.disabled = false;
       var openDates = document.querySelector(
         '[data-ejuno-open-dates], #selected-date-div, .ejuno-booking-field--dates button, .ejuno-booking-field--dates',
@@ -709,7 +815,7 @@
         if (btn) btn.disabled = false;
         return;
       }
-      proceedWithAddService(btn, pd, preferredDate);
+      proceedWithAddService(btn, pd, preferredRange);
     });
   }
 
